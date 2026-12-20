@@ -91,6 +91,9 @@ h2{font-family:var(--display);font-weight:400;font-size:30px;margin:0 0 2px;colo
 #mm{width:100%;height:100%;display:block;border:0;background:none}
 #net{position:absolute;top:74px;right:max(16px,env(safe-area-inset-right,0px));font-size:11px;text-align:left;direction:rtl;background:rgba(10,13,26,.6);border:1px solid var(--line);padding:4px 8px;min-width:96px;max-width:150px;pointer-events:none;line-height:1.5}
 #net b{color:var(--good)}#net .me{color:var(--gold)}
+.roomrow{display:flex;gap:8px;flex-wrap:wrap;width:100%;margin-top:8px}
+.roomrow .btn{flex:1}
+.roomcode{flex:1;min-width:130px;box-sizing:border-box;background:#0d1230;border:1px solid var(--cyan);color:var(--ink);font:700 18px var(--ui);padding:8px 12px;outline:none;pointer-events:auto;user-select:text;-webkit-user-select:text;text-align:center;letter-spacing:.14em;text-transform:uppercase}
 #chatLog{position:absolute;left:max(16px,env(safe-area-inset-left,0px));bottom:calc(max(10px,env(safe-area-inset-bottom,0px)) + 150px);width:min(280px,46vw);font-size:12px;display:flex;flex-direction:column;gap:2px;pointer-events:none;text-shadow:0 1px 3px #000}
 #chatLog div{background:rgba(10,13,26,.55);padding:1px 7px;animation:tout .5s ease-in 9s forwards}
 #chatLog b{color:var(--cyan)}
@@ -164,7 +167,8 @@ input.nick{width:100%;box-sizing:border-box;background:#0d1230;border:1px solid 
     <div><kbd>نقر / F</kbd> <b>إطلاق</b></div><div><kbd>R</kbd> <b>تحميل</b></div>
     <div><kbd>X</kbd> <b>دخان</b></div><div><kbd>Enter</kbd> <b>دردشة</b></div>
   </div>
-  <div class="row"><button class="btn pri" id="goOnline">ادخل أونلاين</button><button class="btn alt" id="goSolo">العب فردي</button></div>
+  <div class="roomrow"><button class="btn pri" id="goOnline">أنشئ غرفة والعب</button><input class="roomcode" id="roomCode" maxlength="6" placeholder="كود الغرفة" autocomplete="off" aria-label="كود الغرفة"><button class="btn alt" id="joinRoom">انضم بالكود</button></div>
+  <div class="row" style="margin-top:8px"><button class="btn alt" id="goSolo">العب فردي</button></div>
   <p class="note" id="noteNet"></p>
 </div></div>
 
@@ -192,6 +196,8 @@ input.nick{width:100%;box-sizing:border-box;background:#0d1230;border:1px solid 
 
 <div id="flash"><span id="flT"></span><small id="flS"></small></div>
 </div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 (()=>{'use strict';
@@ -753,6 +759,7 @@ function beginLoot(b){P1.busy={type:'loot',t:0,dur:2+b.T.pins*.35,b};toast('جا
 function finishLoot(b){
   const v=Math.round(rnd(b.T.loot[0],b.T.loot[1])*G.mult);G.money+=v;G.stats.heists++;G.stats.best=Math.max(G.stats.best,v);
   toast('+'+fmt(v)+'  '+[...new Set([pick(b.T.items),pick(b.T.items)])].join(' و'),'gold');beep(660,.08,'square',.06);beep(880,.08,'square',.06);beep(1320,.18,'square',.06);
+  if(netOn)emitRoomEvent('action',{n:G.name,text:'سطا على '+b.T.name+' وجمع '+fmt(v)}).catch(reportNetError);
   G.mult=Math.min(3,G.mult+.25);G.multT=70;b.cool=120;b.doorMesh.material=doorCool;
   const p=b.T.sec*(1-.22*G.up.jam)*(isNight()?.85:1.1);if(Math.random()<p)alarmAt(b);else toast('خرجت بدون أن يلاحظك أحد','good');
 }
@@ -799,7 +806,7 @@ function updateFoot(dt){
   if(P1.busy){const b=P1.busy;if(b.type==='pick'){animPerson(g,G.t,0);return}
     b.t+=dt;setProg(b.t/b.dur);animPerson(g,G.t*.5,0);
     if(b.type==='hack'){if(!TRUCK||d2(P1.x,P1.z,TRUCK.x,TRUCK.z)>7){P1.busy=null;setProg(-1);toast('ابتعدت عن الشاحنة','bad');return}
-      if(b.t>=b.dur){P1.busy=null;setProg(-1);const v=Math.round(rnd(3200,5200)*G.mult);G.money+=v;G.mult=Math.min(3,G.mult+.5);G.multT=70;toast('اخترقت الشاحنة! +'+fmt(v),'gold');beep(440,.1,'square',.06);beep(880,.1,'square',.06);beep(1760,.25,'square',.06);crime(75,true);G.shake=.4;scene.remove(TRUCK.g);TRUCK=null;G.truckT=rnd(80,120)}}
+      if(b.t>=b.dur){P1.busy=null;setProg(-1);const v=Math.round(rnd(3200,5200)*G.mult);G.money+=v;G.mult=Math.min(3,G.mult+.5);G.multT=70;toast('اخترقت الشاحنة! +'+fmt(v),'gold');if(netOn)emitRoomEvent('action',{n:G.name,text:'اخترق الشاحنة المصفحة وجمع '+fmt(v)}).catch(reportNetError);beep(440,.1,'square',.06);beep(880,.1,'square',.06);beep(1760,.25,'square',.06);crime(75,true);G.shake=.4;scene.remove(TRUCK.g);TRUCK=null;G.truckT=rnd(80,120)}}
     else if(b.type==='loot'){if(b.t>=b.dur){P1.busy=null;setProg(-1);finishLoot(b.b)}}
     else if(b.type==='pp'){if(b.t>=b.dur)P1.busy=null}
     return}
@@ -1041,44 +1048,148 @@ function frame(now){
     updateEnv();updateAirliner(G.t);updateCamera(dt);cullBuildings(dt);netTick(dt);
   }else if(G.state==='menu'){
     G.t+=dt;const a=G.t*.12;camera.position.set(Math.cos(a)*70,38,Math.sin(a)*70+10);camera.lookAt(0,4,10);updateEnv();updateAirliner(G.t);updatePeds(dt);updateCars(dt);netTick(dt);
-  }else if(G.state==='busted'){updateCamera(dt);updateEnv()}
+  }else if(G.state==='busted'){updateCamera(dt);updateEnv();netTick(dt)}
   renderer.render(scene,camera);
 }
 
 /* ---------- online ---------- */
-const ART_URL='https://claude.ai/artifact/DayZ9efWKmLAYVsRsf2FHE';
-let ROOM=null,DB=null,USERC=null,myPeer=null,myUid=null,lastPres=0,netT=0,boardT=0,netState='checking';
-const withTimeout=(p,ms)=>Promise.race([p,new Promise(r=>setTimeout(()=>r(null),ms))]);
+const FIREBASE_URL='https://sotoallail-default-rtdb.firebaseio.com';
+let ROOM=null,DB=null,myUid=null,roomCode='',roomJoinedAt=0,matchState='waiting',lastPres=0,netT=0,boardT=0,netState='checking',netErrorAt=0;
+const ROOM_CHARS='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+let firebaseConnected=false,serverTimeOffset=0;
 async function netProbe(){
-  const c=window.claude;if(!c||!c.use){netState='none';paintNet();return}
-  try{ROOM=await withTimeout(c.use('room'),5000)}catch(_){ROOM=null}
-  try{DB=await withTimeout(c.use('db'),3000)}catch(_){DB=null}
-  try{USERC=await withTimeout(c.use('user'),3000);if(USERC&&USERC.id)myUid=await withTimeout(USERC.id(),2000)}catch(_){USERC=null}
-  netState=ROOM?'ready':'none';paintNet();
+  if(!window.firebase||!firebase.database){netState='unavailable';paintNet();return}
+  try{
+    const app=firebase.initializeApp({databaseURL:FIREBASE_URL});
+    DB=firebase.database(app);myUid=DB.ref('clients').push().key;
+    DB.ref('.info/connected').on('value',snap=>{
+      firebaseConnected=snap.val()===true;
+      if(firebaseConnected&&netState==='offline')netState='ready';
+      else if(!firebaseConnected&&netState==='ready')netState='offline';
+      paintNet();
+    });
+    DB.ref('.info/serverTimeOffset').on('value',snap=>{serverTimeOffset=Number(snap.val())||0});
+    await DB.ref('rooms').limitToFirst(1).once('value');
+    netState='ready';
+  }catch(err){DB=null;netState='error';console.error('Firebase initialization failed:',err)}
+  paintNet();
 }
 function paintNet(){
   const s=$('netStat');
-  if(netState==='ready'){s.className='st ok';s.textContent='الأونلاين جاهز. سترى اللاعبين الموجودين الآن في المدينة.'}
-  else if(netState==='none'){s.className='st no';s.textContent='الأونلاين غير متاح لك الآن. العب فردي، أو سجّل الدخول وافتح الرابط من حسابك.'}
-  else{s.className='st';s.textContent='جارٍ فحص الاتصال...'}
+  if(netState==='ready'){s.className='st ok';s.textContent='Firebase متصل. أنشئ غرفة وشارك كودها للعب مع أصدقائك.'}
+  else if(netState==='offline'){s.className='st no';s.textContent='انقطع اتصال Firebase. تحقّق من الشبكة وحاول مجدداً.'}
+  else if(netState==='unavailable'){s.className='st no';s.textContent='تعذّر تحميل Firebase. يمكنك الاستمرار باللعب الفردي.'}
+  else if(netState==='error'){s.className='st no';s.textContent='تعذّر الوصول إلى Firebase. تحقّق من صلاحيات قاعدة البيانات.'}
+  else{s.className='st';s.textContent='جارٍ الاتصال بقاعدة Firebase...'}
 }
 function lookPres(){const L=G.look,o=OUTFITS[L.outfit];return{o:L.outfit,hs:L.hs,hc:L.hc,gl:L.gl,bd:L.bd}}
 let netOn=false,unsubs=[];
+function playerName(){
+  const n=$('nick').value.replace(/[<>]/g,'').trim().slice(0,14);
+  if(n)return n;
+  const generated='لص'+Math.floor(rnd(10,99));$('nick').value=generated;return generated;
+}
+function makeRoomCode(){
+  let code='';for(let i=0;i<6;i++)code+=ROOM_CHARS[Math.floor(Math.random()*ROOM_CHARS.length)];return code;
+}
+function reportNetError(err){
+  console.error('Firebase request failed:',err);
+  netState='error';paintNet();
+  const now=Date.now();if(netOn&&now-netErrorAt>5000){netErrorAt=now;toast('تعذّر الاتصال بالغرفة: '+String(err&&err.message||'خطأ في Firebase').slice(0,100),'bad')}
+}
+function presenceData(){
+  const ry=P1.plane?-P1.plane.a:P1.car?-P1.car.a:P1.ry;
+  return{n:G.name,x:+P1.x.toFixed(1),z:+P1.z.toFixed(1),y:P1.plane?+P1.plane.y.toFixed(1):0,r:+ry.toFixed(2),v:P1.car?1:0,pl:P1.plane?1:0,hp:Math.round(G.hp),money:Math.round(G.money),bank:Math.round(G.bank),heat:Math.round(G.heat),heists:G.stats.heists|0,kills:G.stats.kills|0,w:G.wep==='fist'?0:G.wep==='pistol'?1:2,pv:G.pvp?1:0,lk:lookPres(),state:G.state,online:true,updatedAt:firebase.database.ServerValue.TIMESTAMP};
+}
+async function attachToRoom(ref,code){
+  const pRef=ref.child('players').child(myUid);
+  await pRef.onDisconnect().remove();
+  await pRef.set({n:playerName(),x:0,z:30,y:0,r:0,v:0,pl:0,hp:100,w:0,pv:G.pvp?1:0,lk:lookPres(),state:'joining',online:true,updatedAt:firebase.database.ServerValue.TIMESTAMP});
+  ROOM=ref;roomCode=code;roomJoinedAt=Date.now()+serverTimeOffset;
+}
+async function createRoom(){
+  if(!DB||netState!=='ready')throw new Error('Firebase is not connected');
+  playerName();
+  for(let i=0;i<8;i++){
+    const code=makeRoomCode(),ref=DB.ref('rooms/'+code);
+    const result=await ref.transaction(current=>current===null?{
+      code,host:myUid,createdAt:Date.now(),
+      match:{status:'playing',startedAt:Date.now(),updatedAt:Date.now()}
+    }:undefined);
+    if(result.committed){await attachToRoom(ref,code);return code}
+  }
+  throw new Error('Could not generate a unique room code');
+}
+async function joinRoomByCode(){
+  if(!DB||netState!=='ready')throw new Error('Firebase is not connected');
+  const code=$('roomCode').value.trim().toUpperCase();
+  if(!/^[A-HJ-NP-Z2-9]{6}$/.test(code))throw new Error('أدخل كود غرفة صحيحاً من 6 أحرف أو أرقام');
+  const ref=DB.ref('rooms/'+code),snap=await ref.once('value');
+  if(!snap.exists())throw new Error('لم يتم العثور على هذه الغرفة');
+  const data=snap.val()||{};
+  if(data.match&&data.match.status==='ended')throw new Error('انتهت هذه المباراة');
+  await attachToRoom(ref,code);return code;
+}
+async function handleRoomEntry(action){
+  const create=$('goOnline'),join=$('joinRoom');
+  create.disabled=true;join.disabled=true;
+  try{
+    const code=action==='create'?await createRoom():await joinRoomByCode();
+    $('roomCode').value=code;
+    startGame(true);
+  }catch(err){
+    const message=String(err&&err.message||'تعذّر دخول الغرفة');
+    if(err&&err.code||/PERMISSION_DENIED|Firebase|network/i.test(message))reportNetError(err);
+    else{$('netStat').className='st no';$('netStat').textContent=message}
+  }
+  finally{create.disabled=false;join.disabled=false}
+}
 function goOnline(){
   if(!ROOM||netOn)return;netOn=true;G.online=true;
-  unsubs.push(ROOM.onPeers(ch=>syncPeers(ch),()=>{}));
-  unsubs.push(ROOM.on('chat',m=>{if(m.isMe)return;const d=m.data||{};const t=String(d.t||'').slice(0,80),n=String(d.n||'لاعب').slice(0,14);chatLine(n,t,'#29e3ff');const r=REM.get(m.peer);if(r)remoteBubble(r,t)},()=>{}));
-  unsubs.push(ROOM.on('shot',m=>{if(m.isMe)return;onRemoteShot(m)},()=>{}));
-  unsubs.push(ROOM.on('kill',m=>{const d=m.data||{};if(d.to===myPeer&&!m.isMe){const v=clamp(Math.round(+d.loot||0),0,50000);G.money+=v;G.stats.kills++;toast('أسقطت '+String(d.n||'لاعباً').slice(0,14)+' +'+fmt(v),'gold')}else if(!m.isMe)chatLine('☠',String(d.n||'لاعب').slice(0,14)+' سقط','#ff4b4b')},()=>{}));
-  toast('دخلت الأونلاين: تحدث بالدردشة (Enter) ولاحظ اللاعبين على الخريطة','good');
+  const players=ROOM.child('players');
+  players.on('child_added',snap=>syncPlayer(snap.key,snap.val()),reportNetError);
+  players.on('child_changed',snap=>syncPlayer(snap.key,snap.val()),reportNetError);
+  players.on('child_removed',snap=>{const r=REM.get(snap.key);if(r){dropRemote(r);REM.delete(snap.key);paintPlayers()}},reportNetError);
+  unsubs.push(()=>players.off());
+  const eventRoot=ROOM.child('events'),events=eventRoot.limitToLast(100);
+  let eventCount=0,pruningEvents=false;
+  events.on('child_added',snap=>{
+    eventCount++;
+    if(eventCount>100&&!pruningEvents){
+      pruningEvents=true;
+      eventRoot.orderByKey().limitToFirst(1).once('value').then(oldest=>{
+        let removal;
+        oldest.forEach(child=>{if(child.key!==snap.key)removal=child.ref.remove()});
+        return removal;
+      }).catch(reportNetError).finally(()=>{pruningEvents=false;eventCount=100});
+    }
+    const val=snap.val()||{};
+    if(val.from===myUid||(+val.t||0)<roomJoinedAt)return;
+    const m={peer:val.from,data:val.data||{}};
+    if(val.type==='chat'){
+      const d=m.data,t=String(d.t||'').slice(0,80),n=String(d.n||'لاعب').slice(0,14);
+      chatLine(n,t,'#29e3ff');const r=REM.get(m.peer);if(r)remoteBubble(r,t);
+    }else if(val.type==='shot')onRemoteShot(m);
+    else if(val.type==='kill'){
+      const d=m.data;
+      if(d.to===myUid){const v=clamp(Math.round(+d.loot||0),0,50000);G.money+=v;G.stats.kills++;toast('أسقطت '+String(d.n||'لاعباً').slice(0,14)+' +'+fmt(v),'gold')}
+      else chatLine('☠',String(d.n||'لاعب').slice(0,14)+' سقط','#ff4b4b');
+    }else if(val.type==='action'){
+      const d=m.data;toast(String(d.n||'لاعب')+' '+String(d.text||'نفّذ حركة في المدينة').slice(0,100),'gold');
+    }
+  },reportNetError);
+  unsubs.push(()=>events.off());
+  const match=ROOM.child('match');
+  match.on('value',snap=>{const data=snap.val()||{};matchState=String(data.status||'playing');paintPlayers()},reportNetError);
+  unsubs.push(()=>match.off());
+  emitRoomEvent('match',{state:'playing',n:G.name}).catch(reportNetError);
+  toast('دخلت الغرفة '+roomCode+' — شارك الكود للعب مع أصدقائك','good');
 }
-function syncPeers(ch){
-  for(const p of ch.peers){if(p.isMe&&p.sameTab)myPeer=p.peer}
-  const seen=new Set();
-  for(const p of ch.peers){if(p.isMe||p.kind!=='viewer')continue;seen.add(p.peer);let r=REM.get(p.peer);
-    if(!r){r={peer:p.peer,name:'لاعب',g:null,car:null,plane:null,spr:null,x:0,z:0,y:0,ry:0,pv:0,lkSig:'',first:true};REM.set(p.peer,r)}
-    const pr=p.presence||{};r.pr=pr;r.name=String(pr.n||'لاعب').slice(0,14);r.pv=pr.pv?1:0;r.vehicle=pr.v|0;r.fly=pr.pl|0}
-  for(const k of [...REM.keys()])if(!seen.has(k)){const r=REM.get(k);dropRemote(r);REM.delete(k)}
+function syncPlayer(peer,pr){
+  if(!peer||peer===myUid||!pr||pr.online===false)return;
+  let r=REM.get(peer);
+  if(!r){r={peer,name:'لاعب',g:null,car:null,plane:null,spr:null,x:0,z:0,y:0,ry:0,pv:0,lkSig:'',first:true};REM.set(peer,r)}
+  r.pr=pr;r.name=String(pr.n||'لاعب').slice(0,14);r.pv=pr.pv?1:0;r.vehicle=pr.v|0;r.fly=pr.pl|0;
   paintPlayers();
 }
 function dropRemote(r){if(r.g)scene.remove(r.g);if(r.car)scene.remove(r.car);if(r.plane)scene.remove(r.plane)}
@@ -1108,17 +1219,21 @@ function netTick(dt){
   updateRemotes(dt);
   lastPres+=dt;netT+=dt;
   if(lastPres>.12){lastPres=0;const ry=P1.plane?-P1.plane.a:P1.car?-P1.car.a:P1.ry;
-    const o={n:G.name,x:+P1.x.toFixed(1),z:+P1.z.toFixed(1),y:P1.plane?+P1.plane.y.toFixed(1):0,r:+ry.toFixed(2),v:P1.car?1:0,pl:P1.plane?1:0,hp:Math.round(G.hp),w:G.wep==='fist'?0:G.wep==='pistol'?1:2,pv:G.pvp?1:0,lk:lookPres()};
-    ROOM.presence(o).catch(()=>{})}
+    const o=presenceData();o.r=+ry.toFixed(2);
+    ROOM.child('players').child(myUid).update(o).catch(reportNetError)}
   if(netT>1.2){netT=0;paintPlayers()}
 }
 function paintPlayers(){
   const n=$('net');n.textContent='';const h=document.createElement('div');h.appendChild(document.createTextNode('المتصلون: '));const b=document.createElement('b');b.textContent=String(REM.size+(netOn?1:0));h.appendChild(b);n.appendChild(h);
-  if(netOn){const me=document.createElement('div');me.className='me';me.textContent=G.name+' (أنت)';n.appendChild(me);let c=0;REM.forEach(r=>{if(c++<5){const d=document.createElement('div');d.textContent=r.name;n.appendChild(d)}})}
+  if(netOn){const code=document.createElement('div');code.className='me';code.textContent='الغرفة '+roomCode+' · '+(matchState==='playing'?'مباراة جارية':matchState);n.appendChild(code);const me=document.createElement('div');me.className='me';me.textContent=G.name+' (أنت)';n.appendChild(me);let c=0;REM.forEach(r=>{if(c++<5){const d=document.createElement('div');d.textContent=r.name;n.appendChild(d)}})}
   else{const s=document.createElement('div');s.textContent='وضع فردي';n.appendChild(s)}
 }
-function netChat(t){if(netOn&&ROOM)ROOM.emit('chat',{n:G.name,t}).catch(()=>{})}
-function netShot(o,d,w){if(!netOn||!ROOM)return;const r=v=>+v.toFixed(2);ROOM.emit('shot',{o:[r(o.x),r(o.y),r(o.z)],d:[r(d.x),r(d.y),r(d.z)],m:w.dmg,g:w.range,c:w.col}).catch(()=>{})}
+function emitRoomEvent(type,data){
+  if(!netOn||!ROOM)return Promise.resolve();
+  return ROOM.child('events').push({from:myUid,type,data,t:firebase.database.ServerValue.TIMESTAMP});
+}
+function netChat(t){if(netOn&&ROOM)emitRoomEvent('chat',{n:G.name,t}).catch(reportNetError)}
+function netShot(o,d,w){if(!netOn||!ROOM)return;const r=v=>+v.toFixed(2);emitRoomEvent('shot',{o:[r(o.x),r(o.y),r(o.z)],d:[r(d.x),r(d.y),r(d.z)],m:w.dmg,g:w.range,c:w.col}).catch(reportNetError)}
 function onRemoteShot(m){
   const dd=m.data||{};const o=dd.o,d=dd.d;if(!Array.isArray(o)||!Array.isArray(d)||o.length!==3||d.length!==3)return;
   const O=o.map(Number),D=d.map(Number);if(O.concat(D).some(v=>!isFinite(v)))return;
@@ -1128,53 +1243,58 @@ function onRemoteShot(m){
   const cx=P1.x-O[0],cy=1.5-O[1],cz=P1.z-O[2],t=cx*D[0]+cy*D[1]+cz*D[2];if(t<0||t>rg)return;
   const px=cx-D[0]*t,py=cy-D[1]*t,pz=cz-D[2]*t;if(Math.hypot(px,py,pz)>.95)return;
   const before=G.money;hurt(dm*9);
-  if(G.state==='busted'&&ROOM)ROOM.emit('kill',{to:m.peer,n:G.name,loot:Math.round(before*.5)}).catch(()=>{});
+  if(G.state==='busted'&&ROOM)emitRoomEvent('kill',{to:m.peer,n:G.name,loot:Math.round(before*.5)}).catch(reportNetError);
 }
 /* leaderboard */
 function boardPush(){
   if(!DB||!myUid)return;const now=Date.now();if(now-boardT<12000)return;boardT=now;
-  try{DB.doc('board/'+myUid).set({n:G.name,bank:Math.round(G.bank),heists:G.stats.heists|0,kills:G.stats.kills|0,t:now}).catch(()=>{})}catch(_){}
+  DB.ref('leaderboard/'+myUid).set({n:G.name,bank:Math.round(G.bank),heists:G.stats.heists|0,kills:G.stats.kills|0,t:now}).catch(reportNetError);
 }
 function paintBoard(){
   const el=$('mnBoard');
   if(!DB){el.textContent='';const s=document.createElement('span');s.textContent='';const t=document.createElement('span');t.textContent='القائمة غير متاحة الآن';el.appendChild(s);el.appendChild(t);el.appendChild(document.createElement('span'));return}
-  DB.collection('board').orderBy('bank','desc').limit(8).get().then(q=>{
-    el.textContent='';if(q.empty){const s=document.createElement('span'),t=document.createElement('span');t.textContent='لا توجد بيانات بعد. أودع مالاً في المخبأ لتظهر هنا';el.appendChild(s);el.appendChild(t);el.appendChild(document.createElement('span'));return}
-    q.docs.forEach((d,i)=>{const v=d.data()||{};const a=document.createElement('span');a.textContent=String(i+1);const b=document.createElement('span');b.textContent=String(v.n||'لص').slice(0,14);const c=document.createElement('span');c.textContent=fmt(+v.bank||0);el.appendChild(a);el.appendChild(b);el.appendChild(c)})
-  }).catch(()=>{});
+  DB.ref('leaderboard').orderByChild('bank').limitToLast(8).once('value').then(snap=>{
+    el.textContent='';const rows=[];snap.forEach(child=>rows.push(child.val()||{}));
+    if(!rows.length){const s=document.createElement('span'),t=document.createElement('span');t.textContent='لا توجد بيانات بعد. أودع مالاً في المخبأ لتظهر هنا';el.appendChild(s);el.appendChild(t);el.appendChild(document.createElement('span'));return}
+    rows.reverse().forEach((v,i)=>{const a=document.createElement('span');a.textContent=String(i+1);const b=document.createElement('span');b.textContent=String(v.n||'لص').slice(0,14);const c=document.createElement('span');c.textContent=fmt(+v.bank||0);el.appendChild(a);el.appendChild(b);el.appendChild(c)})
+  }).catch(reportNetError);
 }
 
 /* ---------- menu ---------- */
-function openMenu(){if(G.state!=='play')return;G.state='menuopen';$('mnInfo').textContent=G.name+' | خزنة '+fmt(G.bank)+' | عمليات سطو '+G.stats.heists+' | إسقاط '+G.stats.kills;$('mnLink').textContent=ART_URL;$('mnPvp').textContent='القتال بين اللاعبين: '+(G.pvp?'يعمل':'متوقف');$('ovMenu').classList.add('on');paintBoard();if(document.pointerLockElement)document.exitPointerLock()}
+function inviteUrl(){const url=new URL(location.href);if(roomCode)url.searchParams.set('room',roomCode);return url.href}
+function openMenu(){if(G.state!=='play')return;G.state='menuopen';$('mnInfo').textContent=G.name+' | خزنة '+fmt(G.bank)+' | عمليات سطو '+G.stats.heists+' | إسقاط '+G.stats.kills;$('mnLink').textContent=netOn?'الغرفة '+roomCode+' — '+inviteUrl():location.href;$('mnPvp').textContent='القتال بين اللاعبين: '+(G.pvp?'يعمل':'متوقف');$('ovMenu').classList.add('on');paintBoard();if(document.pointerLockElement)document.exitPointerLock()}
 function closeMenu(){$('ovMenu').classList.remove('on');if(G.state==='menuopen')G.state='play'}
 $('menuBtn').addEventListener('click',()=>{if(G.state==='play')openMenu()});
 $('mnBack').addEventListener('click',closeMenu);
 $('mnMute').addEventListener('click',()=>setMute(!muted));
 $('mnPvp').addEventListener('click',()=>{G.pvp=!G.pvp;$('mnPvp').textContent='القتال بين اللاعبين: '+(G.pvp?'يعمل':'متوقف');if(G.pvp)toast('القتال يعمل: يستطيع من هو مثلك إصابتك','bad')});
-$('mnInvite').addEventListener('click',()=>{let ok=false;try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(ART_URL).then(()=>toast('تم نسخ الرابط','good')).catch(()=>{});ok=true}}catch(_){}
+$('mnInvite').addEventListener('click',()=>{let ok=false;try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(inviteUrl()).then(()=>toast('تم نسخ رابط الدعوة','good')).catch(()=>{});ok=true}}catch(_){}
   if(!ok){const r=document.createRange();r.selectNodeContents($('mnLink'));const s=getSelection();s.removeAllRanges();s.addRange(r)}});
 
 /* ---------- start ---------- */
 function startGame(online){
-  ensureAudio();const n=$('nick').value.replace(/[<>]/g,'').trim().slice(0,14);G.name=n||('لص'+Math.floor(rnd(10,99)));
+  ensureAudio();G.name=playerName();
   for(const w of['pistol','smg']){G.mag[w]=Math.min(WEP[w].mag,G.ammo[w]);G.ammo[w]-=G.mag[w]}
   if(!G.guns[G.wep]&&G.wep!=='fist')G.wep='fist';
   if(G.home&&G.homeId!=null&&BLD[G.homeId])markOwned(BLD[G.homeId]);buildPlayer();const s=spawnPoint();P1.x=s.x;P1.z=s.z;P1.ry=0;P1.yaw=Math.PI;P1.pitch=.35;
   G.state='play';G.hour=21;G.hp=100;G.food=90;G.drink=90;G.heat=0;G.money=0;G.incT=30;
   $('ovStart').classList.remove('on');$('app').classList.add('playing');$('app').classList.toggle('armed',G.wep!=='fist');
   initPatrolsIfNeeded();toast('أهلاً '+G.name+'. اقترب من أي باب واضغط تنفيذ','');
-  if(online){if(ROOM)goOnline();else toast('الأونلاين غير متاح لك، تلعب فردياً','bad')}
+  if(online){if(ROOM)goOnline();else toast('تعذّر دخول الغرفة، يمكنك اللعب فردياً','bad')}
   paintPlayers();save();
 }
-$('goOnline').addEventListener('click',()=>startGame(true));
+$('goOnline').addEventListener('click',()=>handleRoomEntry('create'));
+$('joinRoom').addEventListener('click',()=>handleRoomEntry('join'));
+$('roomCode').addEventListener('keydown',e=>{if(e.key==='Enter')handleRoomEntry('join')});
 $('goSolo').addEventListener('click',()=>startGame(false));
-$('noteNet').textContent='الأونلاين يعمل لمن يستطيع فتح الرابط وهو مسجّل الدخول. يتشارك اللاعبون المدينة والمظهر والدردشة والقتال المتفق عليه. تقدمك يُحفظ في متصفحك.';
+$('noteNet').textContent='أنشئ غرفة لمشاركة كودها، أو أدخل كود صديقك. تُزامَن حركة اللاعبين والدردشة وأحداث المباراة مباشرة. تقدم اللعب الفردي محفوظ في متصفحك.';
 
 /* ---------- boot ---------- */
 load();if(G.name&&G.name!=='لص')$('nick').value=G.name;
+const inviteCode=new URLSearchParams(location.search).get('room');if(inviteCode)$('roomCode').value=inviteCode.toUpperCase().slice(0,6);
 resize();buildPlayer();P1.g.visible=false;G.state='menu';paintPlayers();netProbe();
 requestAnimationFrame(frame);
-window.__d={G,P1,BLD,HUB,AIR,PLANES,COPS,CARS,PEDS,REM,RINGS,startGame,shoot,nearestAction,doAction,startPick,pickTap,PK,bust,hurt,crime,spawnCop,hubPanel,marketPanel,clothesPanel,barberPanel,gunPanel,airPanel,buyHome,rentPlane,enterPlane,updatePlane,enterCar,pushOut,onRemoteShot,syncPeers,get ROOM(){return ROOM},set ROOM(v){ROOM=v},goOnline,openMenu,closeMenu,keys,get TRUCK(){return TRUCK},stars,scene,camera,renderer,fmt};
+window.__d={G,P1,BLD,HUB,AIR,PLANES,COPS,CARS,PEDS,REM,RINGS,startGame,shoot,nearestAction,doAction,startPick,pickTap,PK,bust,hurt,crime,spawnCop,hubPanel,marketPanel,clothesPanel,barberPanel,gunPanel,airPanel,buyHome,rentPlane,enterPlane,updatePlane,enterCar,pushOut,onRemoteShot,syncPlayer,get ROOM(){return ROOM},set ROOM(v){ROOM=v},goOnline,openMenu,closeMenu,keys,get TRUCK(){return TRUCK},stars,scene,camera,renderer,fmt};
 })();
 </script>
 
