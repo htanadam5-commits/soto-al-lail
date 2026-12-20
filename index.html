@@ -1064,7 +1064,7 @@ const firebaseConfig={
   appId:'1:244277684141:web:e8f6a78a25c4363579e324',
   measurementId:'G-6280VGZ2G1'
 };
-let ROOM=null,DB=null,myUid=null,roomCode='',roomJoinedAt=0,matchState='waiting',lastPres=0,netT=0,boardT=0,netState='checking',netErrorAt=0;
+let ROOM=null,DB=null,myUid=null,roomCode='',roomJoinedAt=0,matchState='waiting',lastPres=0,netT=0,boardT=0,netState='checking',netErrorAt=0,netErrorDetails='';
 const ROOM_CHARS='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 let firebaseConnected=false,serverTimeOffset=0;
 async function netProbe(){
@@ -1079,7 +1079,7 @@ async function netProbe(){
       paintNet();
     },reportNetError);
     DB.ref('.info/serverTimeOffset').on('value',snap=>{serverTimeOffset=Number(snap.val())||0},reportNetError);
-  }catch(err){DB=null;netState='error';console.error('Firebase initialization or anonymous sign-in failed:',err)}
+  }catch(err){DB=null;netState='error';netErrorDetails=firebaseErrorDetails(err);console.error('Firebase initialization or anonymous sign-in failed:',err)}
   paintNet();
 }
 function paintNet(){
@@ -1087,7 +1087,7 @@ function paintNet(){
   if(netState==='ready'){s.className='st ok';s.textContent='Firebase متصل. أنشئ غرفة وشارك كودها للعب مع أصدقائك.'}
   else if(netState==='offline'){s.className='st no';s.textContent='انقطع اتصال Firebase. تحقّق من الشبكة وحاول مجدداً.'}
   else if(netState==='unavailable'){s.className='st no';s.textContent='تعذّر تحميل Firebase. يمكنك الاستمرار باللعب الفردي.'}
-  else if(netState==='error'){s.className='st no';s.textContent='تعذّر الوصول إلى Firebase. تحقّق من صلاحيات قاعدة البيانات.'}
+  else if(netState==='error'){s.className='st no';s.textContent='تعذّر الوصول إلى Firebase ('+netErrorDetails+')'}
   else{s.className='st';s.textContent='جارٍ الاتصال بقاعدة Firebase...'}
 }
 function lookPres(){const L=G.look,o=OUTFITS[L.outfit];return{o:L.outfit,hs:L.hs,hc:L.hc,gl:L.gl,bd:L.bd}}
@@ -1102,8 +1102,12 @@ function makeRoomCode(){
 }
 function reportNetError(err){
   console.error('Firebase request failed:',err);
+  netErrorDetails=firebaseErrorDetails(err);
   netState='error';paintNet();
-  const now=Date.now();if(netOn&&now-netErrorAt>5000){netErrorAt=now;toast('تعذّر الاتصال بالغرفة: '+String(err&&err.message||'خطأ في Firebase').slice(0,100),'bad')}
+  const now=Date.now();if(netOn&&now-netErrorAt>5000){netErrorAt=now;toast('تعذّر الاتصال بالغرفة: '+netErrorDetails.slice(0,120),'bad')}
+}
+function firebaseErrorDetails(err){
+  return String(err&&err.code||'unknown')+': '+String(err&&err.message||err||'Firebase request failed');
 }
 function presenceData(){
   const ry=P1.plane?-P1.plane.a:P1.car?-P1.car.a:P1.ry;
