@@ -197,6 +197,7 @@ input.nick{width:100%;box-sizing:border-box;background:#0d1230;border:1px solid 
 <div id="flash"><span id="flT"></span><small id="flS"></small></div>
 </div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -1053,14 +1054,24 @@ function frame(now){
 }
 
 /* ---------- online ---------- */
-const FIREBASE_URL='https://sotoallail-default-rtdb.firebaseio.com';
+const firebaseConfig={
+  apiKey:'AIzaSyCyGS-vam4JRIPsqAg3Ypkpxh5t6CBqzJY',
+  authDomain:'sotoallail.firebaseapp.com',
+  databaseURL:'https://sotoallail-default-rtdb.firebaseio.com',
+  projectId:'sotoallail',
+  storageBucket:'sotoallail.firebasestorage.app',
+  messagingSenderId:'244277684141',
+  appId:'1:244277684141:web:e8f6a78a25c4363579e324',
+  measurementId:'G-6280VGZ2G1'
+};
 let ROOM=null,DB=null,myUid=null,roomCode='',roomJoinedAt=0,matchState='waiting',lastPres=0,netT=0,boardT=0,netState='checking',netErrorAt=0;
 const ROOM_CHARS='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 let firebaseConnected=false,serverTimeOffset=0;
-function netProbe(){
-  if(!window.firebase||!firebase.database){netState='unavailable';paintNet();return}
+async function netProbe(){
+  if(!window.firebase||!firebase.auth||!firebase.database){netState='unavailable';paintNet();return}
   try{
-    const app=firebase.initializeApp({databaseURL:FIREBASE_URL});
+    const app=firebase.initializeApp(firebaseConfig);
+    await firebase.auth(app).signInAnonymously();
     DB=firebase.database(app);myUid=DB.ref('clients').push().key;
     DB.ref('.info/connected').on('value',snap=>{
       firebaseConnected=snap.val()===true;
@@ -1068,7 +1079,7 @@ function netProbe(){
       paintNet();
     },reportNetError);
     DB.ref('.info/serverTimeOffset').on('value',snap=>{serverTimeOffset=Number(snap.val())||0},reportNetError);
-  }catch(err){DB=null;netState='error';console.error('Firebase initialization failed:',err)}
+  }catch(err){DB=null;netState='error';console.error('Firebase initialization or anonymous sign-in failed:',err)}
   paintNet();
 }
 function paintNet(){
