@@ -1067,19 +1067,29 @@ const firebaseConfig={
 let ROOM=null,DB=null,myUid=null,roomCode='',roomJoinedAt=0,matchState='waiting',lastPres=0,netT=0,boardT=0,netState='checking',netErrorAt=0,netErrorDetails='';
 const ROOM_CHARS='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 let firebaseConnected=false,serverTimeOffset=0;
+function withTimeout(promise,milliseconds,operation){
+  let timer;
+  return Promise.race([
+    promise,
+    new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error(operation+' timed out after '+milliseconds+' ms')),milliseconds)})
+  ]).finally(()=>clearTimeout(timer));
+}
 async function netProbe(){
   if(!window.firebase||!firebase.auth||!firebase.database){netState='unavailable';paintNet();return}
   try{
     const app=firebase.initializeApp(firebaseConfig);
-    await firebase.auth(app).signInAnonymously();
+    await withTimeout(firebase.auth(app).signInAnonymously(),15000,'Firebase anonymous sign-in');
     DB=firebase.database(app);myUid=DB.ref('clients').push().key;
-    DB.ref('.info/connected').on('value',snap=>{
-      firebaseConnected=snap.val()===true;
-      netState=firebaseConnected?'ready':'offline';
-      paintNet();
-    },reportNetError);
+    await withTimeout(new Promise((resolve,reject)=>{
+      DB.ref('.info/connected').on('value',snap=>{
+        firebaseConnected=snap.val()===true;
+        netState=firebaseConnected?'ready':'offline';
+        paintNet();
+        resolve();
+      },err=>{reportNetError(err);reject(err)});
+    }),15000,'Firebase Realtime Database connection');
     DB.ref('.info/serverTimeOffset').on('value',snap=>{serverTimeOffset=Number(snap.val())||0},reportNetError);
-  }catch(err){DB=null;netState='error';netErrorDetails=firebaseErrorDetails(err);console.error('Firebase initialization or anonymous sign-in failed:',err)}
+  }catch(err){DB=null;netState='error';netErrorDetails=firebaseErrorDetails(err);console.error('Firebase initialization or connection check failed:',err)}
   paintNet();
 }
 function paintNet(){
@@ -1273,7 +1283,7 @@ function paintBoard(){
 }
 
 /* ---------- menu ---------- */
-function inviteUrl(){const url=new URL(location.href);if(roomCode)url.searchParams.set('room',roomCode);return url.href}
+function inviteUrl(){const url=new URL(location.href);if(window.Capacitor?.isNativePlatform?.())url.href='https://htanadam5-commits.github.io/soto-al-lail/';if(roomCode)url.searchParams.set('room',roomCode);return url.href}
 function openMenu(){if(G.state!=='play')return;G.state='menuopen';$('mnInfo').textContent=G.name+' | خزنة '+fmt(G.bank)+' | عمليات سطو '+G.stats.heists+' | إسقاط '+G.stats.kills;$('mnLink').textContent=netOn?'الغرفة '+roomCode+' — '+inviteUrl():location.href;$('mnPvp').textContent='القتال بين اللاعبين: '+(G.pvp?'يعمل':'متوقف');$('ovMenu').classList.add('on');paintBoard();if(document.pointerLockElement)document.exitPointerLock()}
 function closeMenu(){$('ovMenu').classList.remove('on');if(G.state==='menuopen')G.state='play'}
 $('menuBtn').addEventListener('click',()=>{if(G.state==='play')openMenu()});
