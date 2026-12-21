@@ -1,0 +1,9 @@
+{
+  "appId": "com.htanadam5.sotoallail",
+  "appName": "سطو الليل",
+  "webDir": "www",
+  "backgroundColor": "#0a0d1a",
+  "android": {
+    "backgroundColor": "#0a0d1a"
+  }
+}

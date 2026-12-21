@@ -1273,7 +1273,7 @@ function paintBoard(){
 }
 
 /* ---------- menu ---------- */
-function inviteUrl(){const url=new URL(location.href);if(roomCode)url.searchParams.set('room',roomCode);return url.href}
+function inviteUrl(){const url=new URL(location.href);if(window.Capacitor?.isNativePlatform?.())url.href='https://htanadam5-commits.github.io/soto-al-lail/';if(roomCode)url.searchParams.set('room',roomCode);return url.href}
 function openMenu(){if(G.state!=='play')return;G.state='menuopen';$('mnInfo').textContent=G.name+' | خزنة '+fmt(G.bank)+' | عمليات سطو '+G.stats.heists+' | إسقاط '+G.stats.kills;$('mnLink').textContent=netOn?'الغرفة '+roomCode+' — '+inviteUrl():location.href;$('mnPvp').textContent='القتال بين اللاعبين: '+(G.pvp?'يعمل':'متوقف');$('ovMenu').classList.add('on');paintBoard();if(document.pointerLockElement)document.exitPointerLock()}
 function closeMenu(){$('ovMenu').classList.remove('on');if(G.state==='menuopen')G.state='play'}
 $('menuBtn').addEventListener('click',()=>{if(G.state==='play')openMenu()});
