@@ -474,6 +474,7 @@ const TY={
   house2:{name:'بيت للبيع',kind:'sale',h:9,base:0x9a8a78,sg:'#1d5a2a',fg:'#caffd6',price:28000,tier:2},
   villa2:{name:'فيلا للبيع',kind:'sale',h:10,base:0xa08a6a,sg:'#1d5a2a',fg:'#caffd6',price:85000,tier:3},
   mansion:{name:'قصر للبيع',kind:'sale',h:12,base:0xb8a48a,sg:'#1d5a2a',fg:'#caffd6',price:240000,tier:4},
+  palace:{name:'قصر اللاعب',kind:'sale',role:'home',h:20,base:0xd0b98a,sg:'#5a3a12',fg:'#ffd77a',price:0,tier:5},
   hub:{name:'المخبأ',kind:'hub',h:10,base:0x2f5a4a,sg:'#0d3b2a',fg:'#6bffbf'},
   air:{name:'مطار هتان الدولي',kind:'air',h:12,base:0x9aa6b8,sg:'#0a3a6a',fg:'#ffffff'}
 };
@@ -481,7 +482,7 @@ const NAMES={shop:['بقالة الحي','بقالة السعادة','بقالة
   clothes:['أزياء الأناقة','بوتيك الملك','ستايل هتان','ملابس الشباب'],barber:['حلاق الفخامة','صالون الرجال','حلاق هتان','صالون الأمير'],salon:['صبغة الألوان','قوس قزح للشعر'],gun:['أسلحة الصقر','متجر الحماية','أسلحة الحارس'],
   dealer:['معرض هتان للسيارات','معرض النخبة'],boat:['مرسى الأزرق'],bank:['بنك الأمان','بنك الخليج','بنك الثقة','بنك الرياض الجديد','بنك الذهب','بنك المدينة'],electro:['إلكترونيات المستقبل','عالم التقنية','متجر الجوالات'],jewel:['مجوهرات الماسة','ذهب الملوك','لؤلؤة الخليج'],
   gallery:['معرض الفنون','رواق الإبداع'],house:['منزل أبو سعد','منزل العائلة','منزل الورد','منزل الزيتون','منزل النخلة','منزل الياسمين'],villa:['فيلا الواحة','فيلا الصفوة','فيلا القمر','فيلا الربيع'],
-  flat:['شقة النسيم','شقة البرج','شقة الحديقة','شقة الميناء','شقة السحاب','شقة الوادي','شقة الغروب','شقة الشرفة'],house2:['بيت الراحة','بيت الغروب','بيت الأحلام','بيت الجوهرة','بيت الزهور','بيت المطل'],villa2:['فيلا الأمراء','فيلا الشاطئ','فيلا اللؤلؤ','فيلا الجبل'],mansion:['قصر هتان','قصر الصحراء']};
+  flat:['شقة النسيم','شقة البرج','شقة الحديقة','شقة الميناء','شقة السحاب','شقة الوادي','شقة الغروب','شقة الشرفة'],house2:['بيت الراحة','بيت الغروب','بيت الأحلام','بيت الجوهرة','بيت الزهور','بيت المطل'],villa2:['فيلا الأمراء','فيلا الشاطئ','فيلا اللؤلؤ','فيلا الجبل'],mansion:['قصر هتان','قصر الصحراء'],palace:['قصر اللاعب']};
 const nameUse={};function nameFor(k){const a=NAMES[k];if(!a)return TY[k].name;nameUse[k]=(nameUse[k]||0);const n=a[nameUse[k]%a.length]+(nameUse[k]>=a.length?' '+(Math.floor(nameUse[k]/a.length)+1):'');nameUse[k]++;return n}
 
 const BLD=[],BLK=[];for(let i=0;i<N;i++){BLK.push([]);for(let j=0;j<N;j++)BLK[i].push([])}
@@ -501,20 +502,21 @@ let doorsOpen,doorsCool,roofs,glassM;
 function planLayout(){
   const rng=mulberry(20261220),slots=[];
   for(let i=0;i<N;i++)for(let j=0;j<N;j++){if(i===5&&j===5||(i>=7&&j<=1))continue;for(let s=0;s<4;s++)slots.push([i,j,s])}
-  const forced={'4,5,0':'market','4,5,1':'clothes','5,4,2':'barber','6,5,2':'gun','5,6,0':'dealer','5,6,1':'shop','6,5,0':'flat','4,4,3':'salon','6,4,2':'house2','5,4,3':'bank','4,5,3':'shop','6,6,1':'villa2','4,9,2':'boat','5,4,0':'market','6,5,3':'shop'};
+  const forced={'4,5,0':'market','4,5,1':'clothes','5,4,2':'barber','6,5,2':'gun','5,6,0':'dealer','5,6,1':'shop','6,5,0':'flat','4,4,3':'salon','6,4,2':'house2','5,4,3':'bank','4,5,3':'shop','6,6,1':'villa2','4,9,2':'boat','5,4,0':'market','6,5,3':'shop','7,7,0':'palace'};
   const free=slots.filter(s=>!forced[s.join(',')]);for(let a=free.length-1;a>0;a--){const b=Math.floor(rng()*(a+1));[free[a],free[b]]=[free[b],free[a]]}
   [['market',4],['clothes',3],['barber',3],['salon',2],['gun',3],['dealer',1],['bank',6],['flat',7],['house2',5],['villa2',3],['mansion',2]].forEach(([k,c])=>{for(let q=0;q<c;q++){const s=free.pop();forced[s.join(',')]=k}});
   const pool=['house','house','house','house','house','shop','shop','shop','shop','electro','electro','jewel','villa','villa','gallery'];
   const plan=[];
   for(const s of slots){const k=forced[s.join(',')]||pool[Math.floor(rng()*pool.length)];const [i,j,q]=s;
-    plan.push({k,v:Math.floor(rng()*3),i,j,x:bc(i)+(q%2?15:-15),z:bc(j)+(q<2?-15:15),w:BS,d:BS,face:q<2?-1:1})}
+    const palace=k==='palace';
+    plan.push({k,v:palace?0:Math.floor(rng()*3),i,j,x:bc(i)+(q%2?15:-15),z:bc(j)+(q<2?-15:15),w:palace?64:BS,d:palace?64:BS,face:q<2?-1:1})}
   plan.push({k:'hub',v:0,i:5,j:5,x:bc(5),z:bc(5)+10,w:36,d:24,face:1});
   plan.push({k:'air',v:0,i:null,j:null,x:262,z:-236,w:100,d:14,face:1});
   return plan;
 }
 function buildCity(){
   const plan=planLayout(),groups={};
-  plan.forEach(p=>{const key=p.k+'#'+p.v;(groups[key]=groups[key]||[]).push(p)});
+  plan.forEach(p=>{if(p.k==='palace')return;const key=p.k+'#'+p.v;(groups[key]=groups[key]||[]).push(p)});
   for(const key in groups){const arr=groups[key],T=TY[arr[0].k],h=T.h+arr[0].v*2;const m=new THREE.InstancedMesh(unitBox,typeMat(key,T),arr.length);m.frustumCulled=false;
     arr.forEach((p,i)=>{p.h=h;setInst(m,i,p.x,h/2,p.z,p.w,h,p.d)});scene.add(m)}
   const n=plan.length;
@@ -527,6 +529,14 @@ function buildCity(){
   let gi=0;
   plan.forEach((p,id)=>{
     const T=TY[p.k],dz=p.z+p.face*(p.d/2),dx=p.x,b={id,k:p.k,T,name:p.k==='hub'?'المخبأ':p.k==='air'?T.name:nameFor(p.k),x:p.x,z:p.z,w:p.w,d:p.d,h:p.h,face:p.face,cool:0,alarm:0,owned:false,door:{x:dx,z:dz},rect:{x0:p.x-p.w/2,x1:p.x+p.w/2,z0:p.z-p.d/2,z1:p.z+p.d/2},till:T.role==='till'?1:0};
+    if(p.k==='palace'){
+      p.h=20;b.h=20;b.owned=true;b.name='قصر اللاعب';
+      buildPalaceExterior(p);
+      if(!G.houses.includes(b.id))G.houses.push(b.id);
+      G.home=Math.max(G.home,b.T.tier);G.homeId=b.id;
+      if(p.i!=null)BLK[p.i][p.j].push(b);BLD.push(b);
+      return;
+    }
     setInst(roofs,id,p.x,p.h+.3,p.z,p.w+.8,.7,p.d+.8);setInst(doorsOpen,id,dx,1.9,dz+p.face*.35,3.4,3.8,.7);setInst(doorsCool,id,dx,-50,dz,.001,.001,.001);
     const s=signMs[p.k];setInst(s.m,s.i,dx,5.6,dz+p.face*.55,1,1,1,p.face<0?Math.PI:0);s.i++;
     if(T.kind!=='rob'||T.role==='till'){for(const sx of[-5.8,5.8]){_o.position.set(dx+sx,2.6,dz+p.face*.5);_o.rotation.set(0,0,0);_o.scale.set(4,3.4,1);_o.updateMatrix();glassM.setMatrixAt(gi++,_o.matrix)}}
@@ -536,6 +546,48 @@ function buildCity(){
   glassM.count=gi;scene.add(roofs,doorsOpen,doorsCool,glassM);
 }
 function setDoorCool(b,cool){setInst(doorsOpen,b.id,b.door.x,cool?-50:1.9,b.door.z+b.face*.35,cool?.001:3.4,cool?.001:3.8,cool?.001:.7);setInst(doorsCool,b.id,b.door.x,cool?1.9:-50,b.door.z+b.face*.35,cool?3.4:.001,cool?3.8:.001,cool?.7:.001);doorsOpen.instanceMatrix.needsUpdate=true;doorsCool.instanceMatrix.needsUpdate=true}
+
+function buildPalaceExterior(p){
+  const g=new THREE.Group(),x=p.x,z=p.z,w=p.w,d=p.d;
+  g.add(vcMesh([
+    {w:w,h:1,d:d,x,y:.5,z,c:0xcdbd8a},
+    {w:w-6,h:14,d:d-6,x,y:7,z,c:0xf0e0bd},
+    {w:w-12,h:18,d:d-12,x,y:9,z,c:0xe6d6ad},
+    {w:10,h:20,d:10,x:x-w/2+3,y:10,z:z-d/2+3,c:0xd1b36a},
+    {w:10,h:20,d:10,x:x+w/2-3,y:10,z:z-d/2+3,c:0xd1b36a},
+    {w:12,h:20,d:12,x:x-w/2+3,y:10,z:z+d/2-3,c:0xd1b36a},
+    {w:12,h:20,d:12,x:x+w/2-3,y:10,z:z+d/2-3,c:0xd1b36a},
+    {w:10,h:16,d:2,x,y:8,z:z-d/2-1,c:0x8f6b2d},
+    {w:8,h:11,d:3,x,y:5.5,z:z-d/2-2.2,c:0x5a3a12},
+    {w:30,h:.8,d:.8,x,y:13,z:z-d/2-3,c:0xffd77a},
+    {w:.8,h:13,d:.8,x:x-15,y:6.5,z:z-d/2-3,c:0xffd77a},
+    {w:.8,h:13,d:.8,x:x+15,y:6.5,z:z-d/2-3,c:0xffd77a}
+  ]));
+  const poolZ=z+d/2+18;
+  g.add(vcMesh([
+    {w:24,h:.5,d:14,x:x-20,y:.25,z:poolZ,c:0x78d6ef},
+    {w:26,h:.25,d:16,x:x-20,y:.1,z:poolZ,c:0xd9f4ef},
+    {w:2,h:1,d:16,x:x-34,y:.5,z:poolZ,c:0xf2dfb5},
+    {w:2,h:1,d:16,x:x-6,y:.5,z:poolZ,c:0xf2dfb5}
+  ]));
+  g.add(vcMesh([
+    {w:44,h:.25,d:18,x:x+6,y:.12,z:z-d/2-31,c:0xb6b0a5},
+    {w:9,h:1.6,d:4,x:x-9,y:.8,z:z-d/2-29,c:0x22222a},
+    {w:9,h:1.6,d:4,x:x+4,y:.8,z:z-d/2-29,c:0xf4f4f4},
+    {w:9,h:1.6,d:4,x:x+17,y:.8,z:z-d/2-29,c:0x1d3b6a}
+  ]));
+  for(const sx of[-1,1]){
+    g.add(vcMesh([
+      {w:.8,h:7,d:.8,x:x+sx*38,y:3.5,z:z+d/2-8,c:0x5a3a12},
+      {w:6,h:.5,d:6,x:x+sx*38,y:7,z:z+d/2-8,c:0x2f9a4a},
+      {w:5,h:.5,d:5,x:x+sx*38,y:7.5,z:z+d/2-8,c:0x55b84f}
+    ]));
+  }
+  const palaceName=nameSprite('قصر اللاعب','#ffd77a');
+  palaceName.position.set(x,20,z-d/2-4);palaceName.scale.set(14,3.5,1);g.add(palaceName);
+  scene.add(g);
+  return g;
+}
 
 /* ---------- collision ---------- */
 const blockOf=(x,z)=>[clamp(Math.floor((x+N*P/2)/P),0,N-1),clamp(Math.floor((z+N*P/2)/P),0,N-1)];
@@ -672,7 +724,7 @@ function makePlane(col,opts){opts=opts||{};const g=new THREE.Group();
   return g}
 
 /* ---------- state ---------- */
-const G={state:'boot',online:false,t:0,hour:22,day:1,money:0,bank:0,heat:0,mult:1,multT:0,stamina:1,tired:false,hp:100,armor:0,food:90,drink:90,
+const G={state:'boot',online:false,t:0,hour:22,day:1,money:10000000,bank:0,heat:0,mult:1,multT:0,stamina:1,tired:false,hp:100,armor:0,food:90,drink:90,
   smokeT:0,smokes:1,visible:false,sirenT:0,shake:0,musT:0,incT:30,hurtT:0,alarmT:0,alarmDoor:null,
   up:{speed:0,lock:0,stealth:0,jam:0,car:0},stats:{heists:0,cars:0,best:0,kills:0},
   home:0,homeId:null,guns:{pistol:0,smg:0},wep:'fist',ammo:{pistol:0,smg:0},mag:{pistol:0,smg:0},
@@ -810,7 +862,7 @@ function workerAt(r,x,z,role,o){const w=pick(WN),g=makePerson(Object.assign({g:w
 function npcSay(n,t,sec){if(n.spr)n.g.remove(n.spr);n.spr=nameSprite(t.slice(0,30),'#ffffff');n.spr.position.y=4.8;n.g.add(n.spr);n.sprT=sec||3}
 const RS={market:[30,22,0xd8d6cc,0x7fa77f],shop:[22,16,0xcfc8b8,0x6f9a78],clothes:[24,18,0xcdbfd0,0xa06a96],barber:[20,14,0xc9ccd4,0x7a8ca8],salon:[20,14,0xd4c4cc,0xa86a8c],gun:[24,16,0x484c46,0x5a5f55],dealer:[34,22,0xb8bcc6,0x8a8f9a],boat:[26,18,0xb8c8d0,0x4a8aa8],
   bank:[30,20,0xd6d2c4,0x8d95a8],electro:[26,18,0xc0c4cc,0x4f6783],jewel:[22,16,0xd0b8c4,0x7a5468],gallery:[28,18,0xe6e4de,0x66667f],hub:[28,20,0x3a4a44,0x2f5a4a],air:[44,26,0xbfc6d4,0x9aa6b8],
-  home1:[20,16,0xb89a70,0xd8cdb8],home2:[26,20,0xb89a70,0xd8cdb8],home3:[32,22,0xa88a60,0xe0d6c2],home4:[40,28,0x9a7a50,0xe8dfcc],bhouse:[22,16,0xa88a64,0xcfc4ae],bvilla:[28,20,0xa88a64,0xcfc4ae]};
+  home1:[20,16,0xb89a70,0xd8cdb8],home2:[26,20,0xb89a70,0xd8cdb8],home3:[32,22,0xa88a60,0xe0d6c2],home4:[40,28,0x9a7a50,0xe8dfcc],bhouse:[22,16,0xa88a64,0xcfc4ae],bvilla:[28,20,0xa88a64,0xcfc4ae],palace:[48,36,0xe8dfc8,0xd1b36a]};
 function homeLayout(r,t,rob){
   const {cx,cz,w,d}=r,nz=cz-d/2;
   bedAt(r,cx-w/2+3,nz+2.4);spotAt(r,cx-w/2+3.2,nz+4.6,'نم لتبدأ يوماً جديداً',()=>doSleep(),2.6);
@@ -865,6 +917,19 @@ const RB={
   gallery(r){const{cx,cz,w,d}=r,nz=cz-d/2;counterAt(r,cx+8,nz+4.4,5,0x2a2a3a);r.w1=workerAt(r,cx+8,nz+2.9,'أمين المعرض',{body:0x2a2a3a});
     const pc=[0xc83a3a,0x3a6ac8,0xe8c03a,0x3ab07a,0xb05ad9];for(let i=0;i<5;i++)r.parts.push({w:.12,h:2,d:2.6,x:cx-w/2+.2,y:2,z:nz+3+i*3,c:pc[i]},{w:.1,h:2.4,d:3,x:cx-w/2+.12,y:2,z:nz+3+i*3,c:0x3a2a1a});
     for(let i=0;i<3;i++){r.parts.push({w:1.6,h:1.2,d:1.6,x:cx-3+i*4,y:.6,z:cz+2,c:0xe6e4de},{w:.8,h:1.8,d:.8,x:cx-3+i*4,y:2,z:cz+2,c:pc[i+1]});ob(r,cx-3+i*4,cz+2,1.7,1.7)}},
+  palace(r){const{cx,cz,w,d}=r,nz=cz-d/2;
+    bedAt(r,cx-w/2+5,nz+4);bedAt(r,cx-w/2+5,nz+10);spotAt(r,cx-w/2+5,nz+7,'نم في غرفة القصر',()=>doSleep(),2.8);
+    rugAt(r,cx,cz-3,16,10,0x6a1f32);sofaAt(r,cx-7,cz-5,1);sofaAt(r,cx+7,cz-5,-1);tableAt(r,cx,cz-5,5,3,0x9a7340);
+    tvAt(r,cx+w/2-1.2,cz-2);spotAt(r,cx+w/2-4,cz-1,'شاهد التلفزيون الملكي',()=>watchTV(),2.6);
+    const kx=cx-w/2+2;r.parts.push({w:8,h:1.2,d:2,x:kx+4,y:.6,z:nz+2,c:0xe8e0d0},{w:8,h:.12,d:2.2,x:kx+4,y:1.25,z:nz+2,c:0x4a4a50});ob(r,kx+4,nz+2,8.2,2.2);fridgeAt(r,kx,nz+6);spotAt(r,kx+5,nz+5,'المطبخ الملكي',()=>kitchen(),2.8);
+    safeAt(r,cx+w/2-3,nz+4);spotAt(r,cx+w/2-5,nz+5,'خزنة القصر',()=>safeAction(),2.4);
+    for(let i=-2;i<=2;i++)r.parts.push({w:.12,h:4,d:2.2,x:cx+i*5.5,y:2,z:nz+.5,c:0x6a4a24},{w:4,h:.12,d:2.4,x:cx+i*5.5,y:4,z:nz+.5,c:0xffd77a});
+    r.parts.push({w:18,h:.25,d:10,x:cx+w/2-11,y:.13,z:cz+d/2-7,c:0x65bde0},{w:20,h:.18,d:12,x:cx+w/2-11,y:.08,z:cz+d/2-7,c:0xdde9e2},{w:1,h:.9,d:12,x:cx+w/2-21,y:.45,z:cz+d/2-7,c:0xf0e0bd},{w:1,h:.9,d:12,x:cx+w/2-1,y:.45,z:cz+d/2-7,c:0xf0e0bd});
+    for(let i=0;i<4;i++)r.parts.push({w:2,h:.7,d:2,x:cx-w/2+3+i*3.2,y:.35,z:cz+d/2-3,c:0x9a7440});
+    const servant1=workerAt(r,cx-12,cz+10,'خادم القصر',{body:0xf4f4f0,pants:0x151923,hat:0x151923,tie:1,hs:1});servant1.palace=true;servant1.phase=.2;servant1.baseX=cx-12;servant1.baseZ=cz+10;
+    const servant2=workerAt(r,cx+12,cz+10,'خادم القصر',{g:1,body:0xf4f4f0,pants:0x151923,hat:0x151923,tie:1,hs:3});servant2.palace=true;servant2.phase=2.1;servant2.baseX=cx+12;servant2.baseZ=cz+10;
+    r.parts.push({w:8,h:.12,d:4,x:cx,y:.05,z:cz+d/2-12,c:0x7a1f2f},{w:7,h:.12,d:3.6,x:cx,y:.06,z:cz+d/2-12,c:0xffd77a});
+  },
   hub(r){const{cx,cz,w,d}=r,nz=cz-d/2;r.w1=workerAt(r,cx,nz+4,'الوسيط',{body:0x15171c,pants:0x0a0a0c,hat:0x0a0a0c});tableAt(r,cx,nz+6.2,7,2.4,0x2a2e3a);r.parts.push({w:6.4,h:.05,d:2,x:cx,y:1.2,z:nz+6.2,c:0x1a6a4a});
     sofaAt(r,cx-w/2+2.5,cz+2,1);sofaAt(r,cx+w/2-2.5,cz+2,-1);rugAt(r,cx,cz+3,10,6,0x1a3a3a);for(let i=-1;i<=1;i++)r.parts.push({w:.2,h:.2,d:d-1,x:cx+i*8,y:WALLH-.3,z:cz,c:0x4dffa6});
     spotAt(r,cx+w/2-3,nz+3,'لوحة المخبأ',()=>hubPanel(false),2.8);r.parts.push({w:2,h:2.4,d:1.2,x:cx+w/2-3,y:1.2,z:nz+1.4,c:0x1a1f2a},{w:1.8,h:1.2,d:.1,x:cx+w/2-3,y:1.6,z:nz+2.05,c:0x4dffa6});ob(r,cx+w/2-3,nz+1.4,2.2,1.4)},
@@ -874,7 +939,7 @@ const RB={
 };
 const cx_=r=>r.cx;
 function getRoom(b){
-  const T=b.T;let key=b.k;if(T.kind==='sale')key='home'+T.tier;else if(b.k==='house')key='bhouse';else if(b.k==='villa')key='bvilla';
+  const T=b.T;let key=b.k;if(b.k==='palace')key='palace';else if(T.kind==='sale')key='home'+T.tier;else if(b.k==='house')key='bhouse';else if(b.k==='villa')key='bvilla';
   if(ROOMS[key])return ROOMS[key];
   const s=RS[key],r=newRoom(key,s[0],s[1],s[2],s[3]);
   if(key.startsWith('home'))homeLayout(r,+key.slice(4),false);else if(key==='bhouse'||key==='bvilla'){homeLayout(r,key==='bhouse'?1:2,true)}else RB[key](r);
@@ -911,6 +976,7 @@ function setTalkText(t){$('tkText').textContent=t}
 const canHold=b=>b.cool<=0&&((b.T.kind==='rob'&&b.T.role==='till')||['market','clothes','barber','salon'].includes(b.k));
 function talkWorker(b,npc){
   const k=b.k,o=[],add=(t,fn,off)=>o.push({t,fn,off});
+  if(k==='palace')add('أين توجد غرف القصر والمسبح؟',()=>setTalkText('الغرف الرئيسية من اليسار، والمسبح الملكي في الجناح الأيمن بالخلف.'));
   if(k==='market'||k==='shop')add('أريد أطعمة ومشروبات',()=>{closeTalk();marketPanel()});
   if(k==='clothes')add('أريد ملابس جديدة',()=>{closeTalk();clothesPanel()});
   if(k==='barber')add('أريد قصة شعر',()=>{closeTalk();barberPanel()});
@@ -1502,7 +1568,7 @@ function updateAir(dt){
 
 /* ---------- map ---------- */
 const MAPB={x0:-420,x1:420,z0:-380,z1:460};
-const SHORT={market:'سوبرماركت',shop:'بقالة',clothes:'ملابس',barber:'حلاق',salon:'صبغ شعر',gun:'أسلحة',dealer:'سيارات',bank:'بنك',boat:'قوارب',flat:'شقة',house2:'بيت',villa2:'فيلا',mansion:'قصر',hub:'المخبأ',air:'المطار'};
+const SHORT={market:'سوبرماركت',shop:'بقالة',clothes:'ملابس',barber:'حلاق',salon:'صبغ شعر',gun:'أسلحة',dealer:'سيارات',bank:'بنك',boat:'قوارب',flat:'شقة',house2:'بيت',villa2:'فيلا',mansion:'قصر',palace:'قصر اللاعب',hub:'المخبأ',air:'المطار'};
 const MCOL={market:'#29e3ff',shop:'#29e3ff',clothes:'#ff7ad9',barber:'#7aa8ff',salon:'#ff7ad9',gun:'#ff9a4a',dealer:'#ffd24a',bank:'#ffc83d',boat:'#4ad0ff',flat:'#bfffa0',house2:'#bfffa0',villa2:'#bfffa0',mansion:'#bfffa0',hub:'#4dffa6',air:'#ffffff',electro:'#8fa6e0',jewel:'#ff9ad0',gallery:'#c0a8ff',house:'#7c8cc0',villa:'#9c8cc0'};
 const mapC=$('mapC'),mg2=mapC.getContext('2d');let mapSel=null;
 const m2c=(x,z)=>[(x-MAPB.x0)/(MAPB.x1-MAPB.x0)*mapC.width,(z-MAPB.z0)/(MAPB.z1-MAPB.z0)*mapC.height];
@@ -1725,7 +1791,13 @@ function frame(now){
       updatePick(dt);
       if(INT){
         G.heat=Math.max(0,G.heat-1.6*dt);if(G.jail)updateJail(dt);
-        for(const n of INT.room.npcs){if(n.sprT>0){n.sprT-=dt;if(n.sprT<=0&&n.spr){n.g.remove(n.spr);n.spr=null}}animPerson(n.g,G.t+n.x,0)}
+          for(const n of INT.room.npcs){if(n.sprT>0){n.sprT-=dt;if(n.sprT<=0&&n.spr){n.g.remove(n.spr);n.spr=null}}
+            if(n.palace){
+              n.phase=(n.phase||0)+dt*.28;
+              n.x=n.baseX+Math.sin(n.phase)*5;n.z=n.baseZ+Math.cos(n.phase*.7)*3;
+              n.g.position.set(n.x,0,n.z);n.g.rotation.y=-n.phase;
+            }
+            animPerson(n.g,G.t+n.x, n.palace?2:0)}
         for(const g of INT.room.spin)g.rotation.y+=dt*.6;
         if(INT.room.agent)animPerson(INT.room.agent.g,G.t,0);
       }else{
@@ -1982,16 +2054,21 @@ $('crDone').addEventListener('click',()=>{const n=$('crNick').value.replace(/[<>
 /* ---------- start / data ---------- */
 let HAS_SAVE=false;
 function resetData(){
-  Object.assign(G,{money:0,bank:0,safe:0,houses:[],myCars:[],boat:0,day:1,hour:CFG.startHour,home:0,homeId:null,guns:{pistol:0,smg:0},ammo:{pistol:0,smg:0},mag:{pistol:0,smg:0},wep:'fist',armor:0,smokes:1,owned:[0],job:null,jail:null,created:false,goalHit:false,food:90,drink:90,stats:{heists:0,cars:0,best:0,kills:0},up:{speed:0,lock:0,stealth:0,jam:0,car:0},look:{g:0,skin:1,outfit:0,hs:1,hc:0,gl:0,bd:0}});
+  Object.assign(G,{money:10000000,bank:0,safe:0,houses:[],myCars:[],boat:0,day:1,hour:CFG.startHour,home:0,homeId:null,guns:{pistol:0,smg:0},ammo:{pistol:0,smg:0},mag:{pistol:0,smg:0},wep:'fist',armor:0,smokes:1,owned:[0],job:null,jail:null,created:false,goalHit:false,food:90,drink:90,stats:{heists:0,cars:0,best:0,kills:0},up:{speed:0,lock:0,stealth:0,jam:0,car:0},look:{g:0,skin:1,outfit:0,hs:1,hc:0,gl:0,bd:0}});
   try{localStorage.removeItem(SKEY)}catch(_){}
   BLD.forEach(b=>{if(b.owned){b.owned=false;if(b.mark){scene.remove(b.mark);b.mark=null}}});HAS_SAVE=false;
+  const palace=BLD.find(b=>b.k==='palace');
+  if(palace){palace.owned=true;G.houses=[palace.id];G.home=palace.T.tier;G.homeId=palace.id;markOwned(palace)}
 }
 function startGame(online){
   ensureAudio();const n=$('nick').value.replace(/[<>]/g,'').trim().slice(0,14);if(n)G.name=n;else if(!G.name||G.name==='لص')G.name='لص'+Math.floor(rnd(10,99));
 
   for(const w of['pistol','smg']){const tot=G.ammo[w]+G.mag[w];G.mag[w]=Math.min(WEP[w].mag,tot);G.ammo[w]=tot-G.mag[w]}
   if(!G.guns[G.wep]&&G.wep!=='fist')G.wep='fist';
-  BLD.forEach(b=>{if(b.owned){b.owned=false;if(b.mark){scene.remove(b.mark);b.mark=null}}});G.houses.forEach(id=>{if(BLD[id])markOwned(BLD[id])});
+  BLD.forEach(b=>{if(b.owned){b.owned=false;if(b.mark){scene.remove(b.mark);b.mark=null}}});
+  const palace=BLD.find(b=>b.k==='palace');
+  if(palace){palace.owned=true;if(!G.houses.includes(palace.id))G.houses.push(palace.id);G.home=Math.max(G.home,palace.T.tier);G.homeId=palace.id}
+  G.houses.forEach(id=>{if(BLD[id])markOwned(BLD[id])});
   for(let i=CARS.length-1;i>=0;i--)if(CARS[i].mine){scene.remove(CARS[i].g);CARS.splice(i,1)}
   G.myCars.forEach((m,i)=>spawnMyCar(m.type,m.ci,i));if(G.boat)spawnBoat();
   buildPlayer();P1.g.visible=true;const s=spawnPoint();P1.x=s.x;P1.z=s.z;P1.ry=0;P1.yaw=Math.PI;P1.pitch=.35;P1.car=P1.plane=P1.boat=null;P1.busy=null;INT=null;G.inside=null;G.sleeping=false;G.jail=null;
