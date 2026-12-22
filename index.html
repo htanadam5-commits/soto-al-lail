@@ -502,7 +502,7 @@ let doorsOpen,doorsCool,roofs,glassM;
 function planLayout(){
   const rng=mulberry(20261220),slots=[];
   for(let i=0;i<N;i++)for(let j=0;j<N;j++){if(i===5&&j===5||(i>=7&&j<=1))continue;for(let s=0;s<4;s++)slots.push([i,j,s])}
-  const forced={'4,5,0':'market','4,5,1':'clothes','5,4,2':'barber','6,5,2':'gun','5,6,0':'dealer','5,6,1':'shop','6,5,0':'flat','4,4,3':'salon','6,4,2':'house2','5,4,3':'bank','4,5,3':'shop','6,6,1':'villa2','4,9,2':'boat','5,4,0':'market','6,5,3':'shop','7,7,0':'palace'};
+  const forced={'4,5,0':'market','4,5,1':'clothes','5,4,2':'barber','6,5,2':'gun','5,6,0':'dealer','5,6,1':'shop','6,5,0':'flat','4,4,3':'salon','6,4,2':'house2','5,4,3':'bank','4,5,3':'shop','6,6,1':'villa2','4,9,2':'boat','5,4,0':'market','6,5,3':'shop'};
   const free=slots.filter(s=>!forced[s.join(',')]);for(let a=free.length-1;a>0;a--){const b=Math.floor(rng()*(a+1));[free[a],free[b]]=[free[b],free[a]]}
   [['market',4],['clothes',3],['barber',3],['salon',2],['gun',3],['dealer',1],['bank',6],['flat',7],['house2',5],['villa2',3],['mansion',2]].forEach(([k,c])=>{for(let q=0;q<c;q++){const s=free.pop();forced[s.join(',')]=k}});
   const pool=['house','house','house','house','house','shop','shop','shop','shop','electro','electro','jewel','villa','villa','gallery'];
@@ -510,9 +510,19 @@ function planLayout(){
   for(const s of slots){const k=forced[s.join(',')]||pool[Math.floor(rng()*pool.length)];const [i,j,q]=s;
     const palace=k==='palace';
     plan.push({k,v:palace?0:Math.floor(rng()*3),i,j,x:bc(i)+(q%2?15:-15),z:bc(j)+(q<2?-15:15),w:palace?64:BS,d:palace?64:BS,face:q<2?-1:1})}
+  plan.push({k:'palace',v:0,i:null,j:null,x:500,z:106,w:64,d:64,face:-1});
   plan.push({k:'hub',v:0,i:5,j:5,x:bc(5),z:bc(5)+10,w:36,d:24,face:1});
   plan.push({k:'air',v:0,i:null,j:null,x:262,z:-236,w:100,d:14,face:1});
   return plan;
+}
+function buildPalaceDriveway(){
+  const grounds=new THREE.Mesh(new THREE.PlaneGeometry(160,150),mat(0x394737));
+  grounds.rotation.x=-Math.PI/2;grounds.position.set(500,.015,106);scene.add(grounds);
+  const road=new THREE.Mesh(new THREE.PlaneGeometry(150,18),mat(0x363a43));
+  road.rotation.x=-Math.PI/2;road.position.set(432,.065,74);scene.add(road);
+  const details=[{w:150,h:.28,d:.6,x:432,y:.14,z:64.7,c:0x9b927d},{w:150,h:.28,d:.6,x:432,y:.14,z:83.3,c:0x9b927d}];
+  for(let x=374;x<496;x+=18)details.push({w:8,h:.06,d:.22,x,y:.1,z:74,c:0xd9d8c8});
+  scene.add(vcMesh(details));
 }
 function buildCity(){
   const plan=planLayout(),groups={};
@@ -531,10 +541,11 @@ function buildCity(){
     const T=TY[p.k],dz=p.z+p.face*(p.d/2),dx=p.x,b={id,k:p.k,T,name:p.k==='hub'?'المخبأ':p.k==='air'?T.name:nameFor(p.k),x:p.x,z:p.z,w:p.w,d:p.d,h:p.h,face:p.face,cool:0,alarm:0,owned:false,door:{x:dx,z:dz},rect:{x0:p.x-p.w/2,x1:p.x+p.w/2,z0:p.z-p.d/2,z1:p.z+p.d/2},till:T.role==='till'?1:0};
     if(p.k==='palace'){
       p.h=20;b.h=20;b.owned=true;b.name='قصر اللاعب';
+      buildPalaceDriveway();
       buildPalaceExterior(p);
       if(!G.houses.includes(b.id))G.houses.push(b.id);
       G.home=Math.max(G.home,b.T.tier);G.homeId=b.id;
-      if(p.i!=null)BLK[p.i][p.j].push(b);BLD.push(b);
+      const [bi,bj]=blockOf(p.x,p.z);BLK[bi][bj].push(b);BLD.push(b);
       return;
     }
     setInst(roofs,id,p.x,p.h+.3,p.z,p.w+.8,.7,p.d+.8);setInst(doorsOpen,id,dx,1.9,dz+p.face*.35,3.4,3.8,.7);setInst(doorsCool,id,dx,-50,dz,.001,.001,.001);
@@ -591,7 +602,7 @@ function buildPalaceExterior(p){
 
 /* ---------- collision ---------- */
 const blockOf=(x,z)=>[clamp(Math.floor((x+N*P/2)/P),0,N-1),clamp(Math.floor((z+N*P/2)/P),0,N-1)];
-const XLIM=HALF+14;
+const XLIM=580;
 function pushOut(p,r,swim){
   let hit=false;const cand=[];const [i,j]=blockOf(p.x,p.z);for(const b of BLK[i][j])cand.push(b);if(AIR&&p.z<-215&&p.x>140)cand.push(AIR);
   for(const b of cand){const q=b.rect,nx=clamp(p.x,q.x0,q.x1),nz=clamp(p.z,q.z0,q.z1),dx=p.x-nx,dz=p.z-nz,d2=dx*dx+dz*dz;
@@ -1176,7 +1187,7 @@ const sunAmt=()=>{const h=G.hour;return(h>=6&&h<=18)?clamp(Math.sin((h-6)/12*Mat
 const SKEY='sl_save_v3';
 function save(){try{localStorage.setItem(SKEY,JSON.stringify({money:G.money,bank:G.bank,safe:G.safe,houses:G.houses,myCars:G.myCars,boat:G.boat,day:G.day,hour:G.hour,up:G.up,stats:G.stats,home:G.home,guns:G.guns,ammo:{pistol:G.ammo.pistol+G.mag.pistol,smg:G.ammo.smg+G.mag.smg},homeId:G.homeId,armor:G.armor,smokes:G.smokes,look:G.look,owned:G.owned,name:G.name,goal:G.goalHit,wep:G.wep,created:G.created,food:G.food,drink:G.drink}))}catch(_){}}
 function load(){try{const s=JSON.parse(localStorage.getItem(SKEY)||'null');if(!s)return false;
-  G.money=s.money||0;G.bank=s.bank||0;G.safe=s.safe||0;G.houses=s.houses||[];G.myCars=s.myCars||[];G.boat=s.boat||0;G.day=s.day||1;if(s.hour!=null)G.hour=s.hour;Object.assign(G.up,s.up||{});Object.assign(G.stats,s.stats||{});G.home=s.home||0;Object.assign(G.guns,s.guns||{});Object.assign(G.ammo,s.ammo||{});G.armor=s.armor||0;G.smokes=s.smokes!=null?s.smokes:1;
+  const savedMoney=Number(s.money);G.money=Number.isFinite(savedMoney)?Math.max(10000000,savedMoney):10000000;G.bank=s.bank||0;G.safe=s.safe||0;G.houses=s.houses||[];G.myCars=s.myCars||[];G.boat=s.boat||0;G.day=s.day||1;if(s.hour!=null)G.hour=s.hour;Object.assign(G.up,s.up||{});Object.assign(G.stats,s.stats||{});G.home=s.home||0;Object.assign(G.guns,s.guns||{});Object.assign(G.ammo,s.ammo||{});G.armor=s.armor||0;G.smokes=s.smokes!=null?s.smokes:1;
   if(s.look)Object.assign(G.look,s.look);if(s.owned)G.owned=s.owned;G.name=s.name||G.name;G.goalHit=!!s.goal;G.homeId=s.homeId;G.wep=s.wep||'fist';G.created=!!s.created;if(s.food!=null)G.food=s.food;if(s.drink!=null)G.drink=s.drink;return true}catch(_){return false}}
 /* ---------- audio ---------- */
 function ensureAudio(){if(!audio){try{audio=new(window.AudioContext||window.webkitAudioContext)()}catch(_){audio=null}}if(audio&&audio.state==='suspended')audio.resume()}
