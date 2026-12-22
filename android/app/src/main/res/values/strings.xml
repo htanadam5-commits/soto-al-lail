@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">سطو الليل</string>
+    <string name="title_activity_main">سطو الليل</string>
+    <string name="package_name">com.htanadam5.sotoallail</string>
+    <string name="custom_url_scheme">com.htanadam5.sotoallail</string>
+</resources>

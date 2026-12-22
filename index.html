@@ -1,3 +1,4 @@
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>سطو الليل 3</title>
 <meta name="claude:search" content="سطو الليل 3: لعبة سطو ثلاثية الأبعاد عمودية بعالم مفتوح كبير. تدخل المتاجر والبيوت وتسطو بالسلاح، تشتري بيتاً وسيارة فاخرة وقارباً، تسبح على الشاطئ، تعمل وظائف، وتهرب بالطائرة من الشرطة والرادار. ألعب فردي أو أونلاين في غرف حتى 30 لاعباً. تشبه ألعاب GTA.">
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -1801,6 +1802,18 @@ function paintNet(){
   if(netState==='ready'){s.className='st ok';s.textContent='الأونلاين جاهز. أنشئ غرفة أو انضم إلى غرفة.'}
   else if(netState==='none'){s.className='st no';s.textContent='تعذر الاتصال بالأونلاين. تحقق من الإنترنت وتفعيل تسجيل الدخول المجهول في Firebase.'}
   else{s.className='st';s.textContent='جارٍ فحص الاتصال...'}
+}
+function paintPlayers(){
+  const el=$('net');if(!el)return;el.textContent='';
+  const line=document.createElement('div');line.appendChild(document.createTextNode('المتصلون: '));
+  const count=document.createElement('b');count.textContent=String(REM.size+(netOn?1:0));line.appendChild(count);el.appendChild(line);
+  if(netOn&&curSrv){
+    const room=document.createElement('div');room.className='me';room.textContent='الغرفة '+curSrv.name;el.appendChild(room);
+    const me=document.createElement('div');me.className='me';me.textContent=(G.name||'لاعب')+' (أنت)';el.appendChild(me);
+    let shown=0;REM.forEach(r=>{if(shown++<5){const player=document.createElement('div');player.textContent=r.name;el.appendChild(player)}});
+  }else{
+    const mode=document.createElement('div');mode.textContent='وضع فردي';el.appendChild(mode);
+  }
 }
 function readSlots(ch){
   SLOTS=Array.from({length:10},()=>({n:0,mx:0,sn:''}));
