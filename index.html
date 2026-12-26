@@ -1842,7 +1842,7 @@ let LOBBY=null,ROOM=null,DB=null,USERC=null,myPeer=null,myUid=null,lastPres=0,ne
 const firebaseConfig={apiKey:"AIzaSyCyGS-vam4JRIPsqAg3Ypkpxh5t6CBqzJY",authDomain:"sotoallail.firebaseapp.com",databaseURL:"https://sotoallail-default-rtdb.firebaseio.com",projectId:"sotoallail",storageBucket:"sotoallail.firebasestorage.app",messagingSenderId:"244277684141",appId:"1:244277684141:web:e8f6a78a25c4363579e324",measurementId:"G-6280VGZ2G1"};
 const fbApp=firebase.apps.length?firebase.app():firebase.initializeApp(firebaseConfig);
 const fbAuth=firebase.auth(),fbDb=firebase.database();
-const withTimeout=(p,ms)=>Promise.race([p,new Promise(r=>setTimeout(()=>r(null),ms))]);
+const withTimeout=(p,ms)=>{let timer;return Promise.race([p,new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('Firebase request timed out')),ms)})]).finally(()=>clearTimeout(timer))};
 function makeLobby(){
   return {
     onPeers(cb){const ref=fbDb.ref('rooms');const fn=snap=>{const peers=[];snap.forEach(roomSnap=>roomSnap.child('players').forEach(ps=>{const v=ps.val()||{};if(v.uid)peers.push({peer:v.uid,isMe:v.uid===myUid,kind:'viewer',presence:v.presence||{}})}));cb({peers})};ref.on('value',fn);return()=>ref.off('value',fn)},
@@ -1871,18 +1871,20 @@ async function netProbe(){
   try{
     const cred=await withTimeout(fbAuth.signInAnonymously(),12000);
     if(!cred||!cred.user)throw new Error('auth-timeout');
+    const ref=fbDb.ref('rooms');
+    await withTimeout(ref.once('value'),12000);
     myUid=cred.user.uid;USERC=cred.user;DB=null;LOBBY=makeLobby();
     netState='ready';paintNet();
-    const ref=fbDb.ref('rooms');
     const fn=snap=>{SLOTS=Array.from({length:10},(_,i)=>({n:0,mx:0,sn:''}));snap.forEach(rs=>{const id=rs.key||'',i=+(id.replace('srv',''));if(i<0||i>9||!/^srv[0-9]$/.test(id))return;const players=rs.child('players');const S=SLOTS[i];S.n=players.numChildren();const meta=rs.child('meta').val()||{};S.mx=clamp(+meta.max||30,1,30);S.sn=String(meta.name||('غرفة '+(i+1))).slice(0,18)});if(ovOn('ovServers')||ovOn('ovCreateRoom'))paintServers()};
-    ref.on('value',fn);unsubs.push(()=>ref.off('value',fn));
+    const onError=e=>{console.error('Firebase Realtime Database listener failed',e);LOBBY=null;netState='none';paintNet()};
+    ref.on('value',fn,onError);unsubs.push(()=>ref.off('value',fn));
   }catch(e){console.error('Firebase online init failed',e);LOBBY=null;netState='none';paintNet()}
 }
 const ovOn=id=>$(id).classList.contains('on');
 function paintNet(){
   const s=$('netStat');
   if(netState==='ready'){s.className='st ok';s.textContent='الأونلاين جاهز. أنشئ غرفة أو انضم إلى غرفة.'}
-  else if(netState==='none'){s.className='st no';s.textContent='تعذر الاتصال بالأونلاين. تحقق من الإنترنت وتفعيل تسجيل الدخول المجهول في Firebase.'}
+  else if(netState==='none'){s.className='st no';s.textContent='تعذر الاتصال بـ Firebase. تحقق من الإنترنت وإعدادات المصادقة المجهولة وصلاحيات قاعدة البيانات.'}
   else{s.className='st';s.textContent='جارٍ فحص الاتصال...'}
 }
 function readSlots(ch){
