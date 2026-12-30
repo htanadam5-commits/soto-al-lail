@@ -1014,7 +1014,7 @@ html,body{height:100%}
 </div></div>
 <div class="ov" id="ovOnline"><div class="card"><h2>اللعب الجماعي</h2><p class="sub">العب مع أصدقائك في نفس المدينة. أنشئ غرفة جديدة وحدد عدد اللاعبين، أو انضم إلى غرفة موجودة.</p><p class="st" id="onStat">جارٍ الاتصال بـ Firebase...</p>
 <div class="mlist"><button class="btn pri" id="onCreate">إنشاء غرفة</button><button class="btn pri" id="onJoin" style="background:#1a8aa8;border-color:var(--cyan);box-shadow:0 0 18px rgba(41,227,255,.4)">انضمام إلى غرفة</button><button class="btn alt" id="onBack">رجوع</button></div></div></div>
-<div class="ov" id="ovServers"><div class="card"><h2>اختر غرفة</h2><p class="sub">عشر غرف. تظهر الغرفة عندما يكون فيها لاعب.</p><p class="st" id="srvStat">جارٍ الاتصال بـ Firebase...</p><p class="sub" style="font-size:12px;opacity:.75">نسخة الأونلاين: 2026-12-30 · دخول الغرف v3 · صاحب الغرفة يطلع = السيرفر ينحذف · تحديث النهاية: بيت عزام + قفز HtanX + المهمة 53</p><div id="srvList"></div><div class="row" style="margin-top:10px"><button class="btn alt" id="srvBack">رجوع</button><button class="btn" id="srvRef" onclick="this.blur()">تحديث</button></div></div></div>
+<div class="ov" id="ovServers"><div class="card"><h2>اختر غرفة</h2><p class="sub">عشر غرف. تظهر الغرفة عندما يكون فيها لاعب.</p><p class="st" id="srvStat">جارٍ الاتصال بـ Firebase...</p><p class="sub" style="font-size:12px;opacity:.75">نسخة الأونلاين: 2026-12-30 · دخول الغرف v3 · صاحب الغرفة يطلع = السيرفر ينحذف · تحديث النهاية: بيت عزام + قفز HtanX + المهمة 53 · الإعلان مرة واحدة بس</p><div id="srvList"></div><div class="row" style="margin-top:10px"><button class="btn alt" id="srvBack">رجوع</button><button class="btn" id="srvRef" onclick="this.blur()">تحديث</button></div></div></div>
 <div class="ov" id="ovCreateRoom"><div class="card"><h2>إنشاء غرفة</h2><p class="st" id="crStat">جارٍ الاتصال بـ Firebase...</p>
 <label class="lab" for="crName">اسم الغرفة</label><input autocomplete="off" class="nick" id="crName" maxlength="18" placeholder="مثال: عصابة الأصدقاء"/>
 <div class="lab">عدد اللاعبين: <b id="crMaxV">8</b></div><input id="crMax" max="30" min="1" type="range" value="8"/>
@@ -8039,7 +8039,7 @@ function frame(now){
    never downloads movement/events from every room. Legacy clients that wrote
    players/<uid>/presence are still read, and mirrored to while one is present. */
 const ART_URL='';
-const NET_BUILD='2026-12-30 · دخول الغرف v3 · تحديث النهاية: بيت عزام + قفز HtanX + المهمة 53';
+const NET_BUILD='2026-12-30 · دخول الغرف v3 · تحديث النهاية: بيت عزام + قفز HtanX + المهمة 53 · الإعلان مرة واحدة بس';
 let LOBBY=null,ROOM=null,DB=null,USERC=null,myPeer=null,myUid=null,lastPres=0,netT=0,boardT=0,netState='checking',netOn=false,unsubs=[],curSrv=null,SLOTS=Array.from({length:10},()=>({n:0,mx:0,sn:'',names:[]}));
 const firebaseConfig={apiKey:"AIzaSyCyGS-vam4JRIPsqAg3Ypkpxh5t6CBqzJY",authDomain:"sotoallail.firebaseapp.com",databaseURL:"https://sotoallail-default-rtdb.firebaseio.com",projectId:"sotoallail",storageBucket:"sotoallail.firebasestorage.app",messagingSenderId:"244277684141",appId:"1:244277684141:web:e8f6a78a25c4363579e324",measurementId:"G-6280VGZ2G1"};
 let fbApp=null,fbAuth=null,fbDb=null;
@@ -10851,16 +10851,59 @@ const PROMO_SEGS=[
  {t0:34,t1:39,cap:'',sub:''}
 ];
 let PROMO=null;
-/* إعلان ZANRYUTO التلقائي يظهر مرة واحدة فقط: يُحفظ هذا العلم الدائم عند
-   بدء أول عرض تلقائي، فتفتح القائمة مباشرة في كل تشغيل لاحق. زر إعادة
-   المشاهدة في القائمة يستدعي startPromo مباشرة ويبقى يعمل دائماً.
-   العلم مستقل تماماً عن الحفظ والتصفير، وتعذّر التخزين لا يعلّق اللعبة. */
-const PROMO_SEEN_KEY='sl_promo_zanryuto_seen_v1';
-function promoSeen(){try{return !!localStorage.getItem(PROMO_SEEN_KEY)}catch(_){return false}}
-function markPromoSeen(){try{localStorage.setItem(PROMO_SEEN_KEY,'1')}catch(_){}}
-function startPromoOnce(){
+/* إعلان ZANRYUTO التلقائي يظهر مرة واحدة فقط في العمر: يُثبَّت العلم عند
+   بدء أول عرض تلقائي (قبل ظهوره، فحتى إغلاق اللعبة أثناء الإعلان لا يعيده)،
+   وتفتح القائمة مباشرة في كل تشغيل لاحق. زر «🎬 إعلان ZANRYUTO» في القائمة
+   يستدعي startPromo مباشرة ويبقى للمشاهدة اليدوية دائماً.
+   العلم بمفتاح ثابت بلا رقم نسخة، مستقل تماماً عن الحفظ والتصفير والتحديثات،
+   ويُكتب في أربع قنوات دائمة معاً (localStorage + المفتاح القديم + كوكيز
+   10 سنوات + IndexedDB) حتى لا يعيده ضياع أي قناة وحدها. ومن سبق أن شغّل
+   نسخة الإعلان (علم التصفير FRESH_KEY موجود قبل إقلاع اليوم) يُرحَّل تلقائياً:
+   الإعلان عُرض عليه في ذلك التشغيل، فلا يظهر له تلقائياً مرة أخرى أبداً.
+   تعذّر أي تخزين لا يعلّق اللعبة أبداً. */
+const PROMO_SEEN_KEY='sl_promo_zanryuto_seen_forever';
+const PROMO_SEEN_LEGACY=['sl_promo_zanryuto_seen_v1'];
+/* يُلتقط عند تقييم السكربت، قبل boot() وقبل freshStartOnce() الذي يزرع
+   FRESH_KEY في أول تشغيل: وجوده الآن يعني تشغيلاً سابقاً لنسخة الإعلان. */
+const PROMO_BOOTED_BEFORE=(()=>{try{return !!localStorage.getItem(FRESH_KEY)}catch(_){return false}})();
+function promoCookieSeen(){try{return document.cookie.split(';').some(c=>c.trim().indexOf(PROMO_SEEN_KEY+'=')===0)}catch(_){return false}}
+function promoIdbMark(){try{
+  const r=indexedDB.open('sl_promo_forever',1);
+  r.onupgradeneeded=()=>{try{r.result.createObjectStore('kv')}catch(_){}};
+  r.onsuccess=()=>{try{r.result.transaction('kv','readwrite').objectStore('kv').put('1',PROMO_SEEN_KEY)}catch(_){}};
+}catch(_){}}
+function promoIdbSeen(){return new Promise(res=>{
+  let done=false;const fin=v=>{if(!done){done=true;res(!!v)}};
+  try{
+    const r=indexedDB.open('sl_promo_forever',1);
+    r.onupgradeneeded=()=>{try{r.result.createObjectStore('kv')}catch(_){}};
+    r.onerror=()=>fin(false);
+    r.onsuccess=()=>{try{
+      const q=r.result.transaction('kv','readonly').objectStore('kv').get(PROMO_SEEN_KEY);
+      q.onsuccess=()=>fin(!!q.result);q.onerror=()=>fin(false);
+    }catch(_){fin(false)}};
+    setTimeout(()=>fin(false),800); /* لا نعلّق الإقلاع أبداً بانتظار IndexedDB */
+  }catch(_){fin(false)}
+})}
+function markPromoSeen(){
+  try{localStorage.setItem(PROMO_SEEN_KEY,'1')}catch(_){}
+  try{PROMO_SEEN_LEGACY.forEach(k=>localStorage.setItem(k,'1'))}catch(_){}
+  try{document.cookie=PROMO_SEEN_KEY+'=1; Max-Age=315360000; Path=/; SameSite=Lax'}catch(_){}
+  promoIdbMark();
+}
+function promoSeen(){
+  try{
+    if(localStorage.getItem(PROMO_SEEN_KEY))return true;
+    for(const k of PROMO_SEEN_LEGACY)if(localStorage.getItem(k)){markPromoSeen();return true}
+  }catch(_){}
+  if(promoCookieSeen()){markPromoSeen();return true}
+  if(PROMO_BOOTED_BEFORE){markPromoSeen();return true}
+  return false;
+}
+async function startPromoOnce(){
   if(promoSeen())return false;
-  markPromoSeen();
+  if(await promoIdbSeen()){markPromoSeen();return false}
+  markPromoSeen(); /* قبل العرض: التخطي أو الإكمال أو الإغلاق أثناءه لا يعيده */
   startPromo();
   return !!PROMO;
 }
@@ -11345,7 +11388,7 @@ async function boot(){
   await new Promise(r=>setTimeout(r,500));
   $('ovLoad').classList.remove('on');
   try{
-    if(!startPromoOnce()){
+    if(!(await startPromoOnce())){
       /* شوهد الإعلان من قبل: القائمة الرئيسية مباشرة دون إعلان */
       G.state='menu';paintStart();$('ovStart').classList.add('on');
       if(_fresh)setTimeout(()=>toast('بدأت من جديد يا بطل: فلوسك صفر وكل شيء مصفّر كأنك لاعب جديد 🎬','gold'),450);
@@ -11353,7 +11396,7 @@ async function boot(){
   }catch(e){console.warn('Promo skipped:',e);G.state='menu';$('ovStart').classList.add('on')}
 }
 Object.assign(G,{houses:[],safe:0,day:1,jail:null,job:null,radarT:0,created:false,waitMorn:false,synced:false});
-window.__d={G,P1,BLD,get HUB(){return HUB},get AIR(){return AIR},PLANES,COPS,CARS,PEDS,REM,get INT(){return INT},startGame,startPromo,startPromoOnce,promoSeen,PROMO_SEEN_KEY,endPromo,get PROMO(){return PROMO},get FRESH_RESET(){return FRESH_RESET},shoot,nearestAction,doAction,startPick,pickTap,PK,bust,hurt,crime,spawnCop,enterB,exitB,getRoom,talkWorker,holdUp,doSleep,morning,buyHome,markOwned,enterPlane,enterCar,pushOut,onRemoteShot,syncPeers,get ROOM(){return ROOM},set ROOM(v){ROOM=v},get netOn(){return netOn},set netOn(v){netOn=v},goOnline,netInfo,netProbe,ensureOnline,leaveServer,openMenu,closeMenu,keys,stars,scene,camera,renderer,fmt,setWp,openMap,closeMap,startJob,goJail,jailOut,jailRelease,bankPanel,closeBank,ATM,atmKey,atmConfirm,bankAccount,bankGateAction,bankVaultAction,dealerPanel,boatPanel,spawnBoat,enterBoat,openCreator,resetData,toMain,SLOTS,readSlots,joinServer,closePanel,closeTalk,hubPanel,marketPanel,gunPanel,clothesPanel,barberPanel,salonPanel,safeAction,updateBoat,updateAir,spawnAirUnit,AIR_U,sendMoney,payBail,CARTYPES,gangPanel,jewelryPanel,fuelPanel,policePanel,parkingPanel,swingSword,setWep,cycleWep,talkResident,talkHostess,spawnHostesses,openSafeDial,SAFE,cutCar,cutPlane,cutCopCar,dragonWave,bloodBurst,bloodPool,CUTFX,DRAGONS,BLOODP,BLOODPOOL,damagePed,damageCop,talkHostess2:talkHostess,stealJewelry,rideOffer,enterPassenger,leavePassenger,updateTrafficLights,carMaxHp,swordPanel,jewelPanel,goldPanel,startZanStory,endZanStory,nextZanBeat,skipZanCine,get ZC(){return ZC},zanCanEnter,zanGateBlock,updateZanDoor,doorAction,ZAN_PRICE,grantZanGift,makeGunMesh,poseGun,setPersonGun,gunParts,get ZAN_DOOR(){return ZAN_DOOR},applyQuality,applyControls,paintSettings,CFG,tryJump,ROOMS,FH,elevSummon,elevGo,elevPanel,elevInCabin,updateElevator,get ELEV(){return INT&&INT.room.elev},get dynScale(){return dynScale},set dynScale(v){dynScale=v},QUESTS,ACHS,LEGCARS,get QP(){return QP},qCheck,qEv,qHeist,qCond,achCond,qOpenRecord,qOpenAch,openCtrl,applyLayout,get QLAY(){return QLAY},qGuide,SEA,seaBuild,seaTick,qTrialStart,qRaceStart,qSpawnBoss,qZoneCapture,qTraitorStart,QW,qNotify,finalStart,finalSnapshot,finalDamageMonster,finalGateTick,finalTick,get FINAL(){return FINAL},get FINAL_WORLD(){return FINAL_WORLD},get FINAL_PORTAL(){return FINAL_PORTAL},playCashCollectionSound,stopCashYTSound,playMissionCompleteSound,playAchievementUnlockSound,get qSoundStats(){return qSoundStats},get cashYTReady(){return cashYTReady},get cashYTDead(){return cashYTDead},set cashYTDead(v){cashYTDead=!!v},get cashYTState(){try{return cashYTPlayer?cashYTPlayer.getPlayerState():null}catch(_){return null}},get cashLastFallbackAt(){return cashLastFallbackAt}};
+window.__d={G,P1,BLD,get HUB(){return HUB},get AIR(){return AIR},PLANES,COPS,CARS,PEDS,REM,get INT(){return INT},startGame,startPromo,startPromoOnce,promoSeen,markPromoSeen,PROMO_SEEN_KEY,endPromo,get PROMO(){return PROMO},get FRESH_RESET(){return FRESH_RESET},shoot,nearestAction,doAction,startPick,pickTap,PK,bust,hurt,crime,spawnCop,enterB,exitB,getRoom,talkWorker,holdUp,doSleep,morning,buyHome,markOwned,enterPlane,enterCar,pushOut,onRemoteShot,syncPeers,get ROOM(){return ROOM},set ROOM(v){ROOM=v},get netOn(){return netOn},set netOn(v){netOn=v},goOnline,netInfo,netProbe,ensureOnline,leaveServer,openMenu,closeMenu,keys,stars,scene,camera,renderer,fmt,setWp,openMap,closeMap,startJob,goJail,jailOut,jailRelease,bankPanel,closeBank,ATM,atmKey,atmConfirm,bankAccount,bankGateAction,bankVaultAction,dealerPanel,boatPanel,spawnBoat,enterBoat,openCreator,resetData,toMain,SLOTS,readSlots,joinServer,closePanel,closeTalk,hubPanel,marketPanel,gunPanel,clothesPanel,barberPanel,salonPanel,safeAction,updateBoat,updateAir,spawnAirUnit,AIR_U,sendMoney,payBail,CARTYPES,gangPanel,jewelryPanel,fuelPanel,policePanel,parkingPanel,swingSword,setWep,cycleWep,talkResident,talkHostess,spawnHostesses,openSafeDial,SAFE,cutCar,cutPlane,cutCopCar,dragonWave,bloodBurst,bloodPool,CUTFX,DRAGONS,BLOODP,BLOODPOOL,damagePed,damageCop,talkHostess2:talkHostess,stealJewelry,rideOffer,enterPassenger,leavePassenger,updateTrafficLights,carMaxHp,swordPanel,jewelPanel,goldPanel,startZanStory,endZanStory,nextZanBeat,skipZanCine,get ZC(){return ZC},zanCanEnter,zanGateBlock,updateZanDoor,doorAction,ZAN_PRICE,grantZanGift,makeGunMesh,poseGun,setPersonGun,gunParts,get ZAN_DOOR(){return ZAN_DOOR},applyQuality,applyControls,paintSettings,CFG,tryJump,ROOMS,FH,elevSummon,elevGo,elevPanel,elevInCabin,updateElevator,get ELEV(){return INT&&INT.room.elev},get dynScale(){return dynScale},set dynScale(v){dynScale=v},QUESTS,ACHS,LEGCARS,get QP(){return QP},qCheck,qEv,qHeist,qCond,achCond,qOpenRecord,qOpenAch,openCtrl,applyLayout,get QLAY(){return QLAY},qGuide,SEA,seaBuild,seaTick,qTrialStart,qRaceStart,qSpawnBoss,qZoneCapture,qTraitorStart,QW,qNotify,finalStart,finalSnapshot,finalDamageMonster,finalGateTick,finalTick,get FINAL(){return FINAL},get FINAL_WORLD(){return FINAL_WORLD},get FINAL_PORTAL(){return FINAL_PORTAL},playCashCollectionSound,stopCashYTSound,playMissionCompleteSound,playAchievementUnlockSound,get qSoundStats(){return qSoundStats},get cashYTReady(){return cashYTReady},get cashYTDead(){return cashYTDead},set cashYTDead(v){cashYTDead=!!v},get cashYTState(){try{return cashYTPlayer?cashYTPlayer.getPlayerState():null}catch(_){return null}},get cashLastFallbackAt(){return cashLastFallbackAt}};
 boot();
 })();
 </script>
