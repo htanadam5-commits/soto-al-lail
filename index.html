@@ -1014,7 +1014,7 @@ html,body{height:100%}
 </div></div>
 <div class="ov" id="ovOnline"><div class="card"><h2>اللعب الجماعي</h2><p class="sub">العب مع أصدقائك في نفس المدينة. أنشئ غرفة جديدة وحدد عدد اللاعبين، أو انضم إلى غرفة موجودة.</p><p class="st" id="onStat">جارٍ الاتصال بـ Firebase...</p>
 <div class="mlist"><button class="btn pri" id="onCreate">إنشاء غرفة</button><button class="btn pri" id="onJoin" style="background:#1a8aa8;border-color:var(--cyan);box-shadow:0 0 18px rgba(41,227,255,.4)">انضمام إلى غرفة</button><button class="btn alt" id="onBack">رجوع</button></div></div></div>
-<div class="ov" id="ovServers"><div class="card"><h2>اختر غرفة</h2><p class="sub">عشر غرف. تظهر الغرفة عندما يكون فيها لاعب.</p><p class="st" id="srvStat">جارٍ الاتصال بـ Firebase...</p><div id="srvList"></div><div class="row" style="margin-top:10px"><button class="btn alt" id="srvBack">رجوع</button><button class="btn" id="srvRef" onclick="this.blur()">تحديث</button></div></div></div>
+<div class="ov" id="ovServers"><div class="card"><h2>اختر غرفة</h2><p class="sub">عشر غرف. تظهر الغرفة عندما يكون فيها لاعب.</p><p class="st" id="srvStat">جارٍ الاتصال بـ Firebase...</p><p class="sub" style="font-size:12px;opacity:.75">نسخة الأونلاين: 2026-12-30 · دخول الغرف v3 · صاحب الغرفة يطلع = السيرفر ينحذف</p><div id="srvList"></div><div class="row" style="margin-top:10px"><button class="btn alt" id="srvBack">رجوع</button><button class="btn" id="srvRef" onclick="this.blur()">تحديث</button></div></div></div>
 <div class="ov" id="ovCreateRoom"><div class="card"><h2>إنشاء غرفة</h2><p class="st" id="crStat">جارٍ الاتصال بـ Firebase...</p>
 <label class="lab" for="crName">اسم الغرفة</label><input autocomplete="off" class="nick" id="crName" maxlength="18" placeholder="مثال: عصابة الأصدقاء"/>
 <div class="lab">عدد اللاعبين: <b id="crMaxV">8</b></div><input id="crMax" max="30" min="1" type="range" value="8"/>
@@ -8027,6 +8027,7 @@ function frame(now){
    never downloads movement/events from every room. Legacy clients that wrote
    players/<uid>/presence are still read, and mirrored to while one is present. */
 const ART_URL='';
+const NET_BUILD='2026-12-30 · دخول الغرف v3';
 let LOBBY=null,ROOM=null,DB=null,USERC=null,myPeer=null,myUid=null,lastPres=0,netT=0,boardT=0,netState='checking',netOn=false,unsubs=[],curSrv=null,SLOTS=Array.from({length:10},()=>({n:0,mx:0,sn:'',names:[]}));
 const firebaseConfig={apiKey:"AIzaSyCyGS-vam4JRIPsqAg3Ypkpxh5t6CBqzJY",authDomain:"sotoallail.firebaseapp.com",databaseURL:"https://sotoallail-default-rtdb.firebaseio.com",projectId:"sotoallail",storageBucket:"sotoallail.firebasestorage.app",messagingSenderId:"244277684141",appId:"1:244277684141:web:e8f6a78a25c4363579e324",measurementId:"G-6280VGZ2G1"};
 let fbApp=null,fbAuth=null,fbDb=null;
@@ -8042,6 +8043,7 @@ function netErrText(e){
   if(code==='net/room-used')return 'هذه الغرفة مستخدمة الآن، اختر رقماً آخر.';
   if(code==='net/room-empty')return 'الغرفة فارغة الآن، أنشئها أولاً.';
   if(code==='net/room-full')return 'الغرفة ممتلئة.';
+  if(code==='net/room-closed')return 'صاحب الغرفة طلع، فانحذف السيرفر. أنشئ غرفة جديدة أو انضم لغيرها.';
   if(code.includes('operation-not-allowed'))return 'تسجيل الدخول المجهول غير مفعّل في Firebase Console: Authentication ← Sign-in method ← Anonymous. اللعب الفردي يعمل. ('+code+')';
   if(code.includes('PERMISSION_DENIED')||code.includes('permission-denied')||msg.includes('Permission denied'))return 'قواعد Realtime Database تمنع الوصول إلى الغرف. راجع Rules في Firebase Console. اللعب الفردي يعمل. ('+code+')';
   if(code.includes('invalid-api-key')||code.includes('api-key-not-valid')||code.includes('app-not-authorized'))return 'إعدادات Firebase في اللعبة غير مقبولة من المشروع. راجع apiKey/appId وقيود المفتاح. ('+code+')';
@@ -8058,6 +8060,7 @@ function paintNetHud(){
   if(netOn&&ROOM){el.textContent=(netConnected?'🟢 ':'🟠 ')+(curSrv?curSrv.name:'غرفة')+' · اللاعبون '+(REM.size+1)+(netConnected?'':' · انقطع الاتصال، جارٍ الرجوع')}
   else el.textContent='';
 }
+window.SL3_NET={build:NET_BUILD,info:()=>netInfo(),join:(i,m)=>joinServer(i,m),leave:()=>leaveServer()};
 function netInfo(){return{state:netState,error:netError,connected:netConnected,uid:myUid,room:curSrv?{idx:curSrv.idx,name:curSrv.name,max:curSrv.max}:null,remotes:REM.size,slots:SLOTS.map(s=>({n:s.n,mx:s.mx,sn:s.sn}))}}
 function initFirebase(){
   if(fbAuth&&fbDb)return true;
@@ -8089,26 +8092,57 @@ function netCleanupStale(roomId,players){
     fbDb.ref('rooms/'+roomId+'/states/'+id).remove().catch(()=>{});
   }
 }
+const netRoomCleaned=new Map();
+function netCleanupOrphanRoom(i){
+  /* Owner gone (legacy ghost, abrupt close on an old build, stale meta):
+     the server must not stay listed or block entry — delete the whole node. */
+  if(!fbDb)return;const now=Date.now(),key='srv'+i;
+  if(now-(netRoomCleaned.get(key)||0)<60000)return;netRoomCleaned.set(key,now);
+  fbDb.ref('rooms/'+key).remove().catch(()=>{});
+}
 function paintSlot(i){
-  const raw=lobbyRaw[i],players=raw.players||{};
+  const raw=lobbyRaw[i],players=raw.players||{},meta=raw.meta||{};
   const ids=Object.keys(players).filter(id=>netPlayerFresh(players[id],300000,id));
+  const creator=meta.createdBy||'';
+  const metaAge=meta.createdAt?netNow()-(+meta.createdAt):Infinity;
+  /* A room whose owner is no longer present is gone, even if other stale
+     nodes remain. Grace: a just-created room (meta written, host presence
+     not yet) and a legacy owner first seen <20s ago are never deleted. */
+  let orphan=false;
+  if(metaAge>30000){
+    if(!Object.keys(players).length&&creator)orphan=true;
+    else if(creator&&!ids.includes(creator)){
+      const cv=players[creator];
+      if(!cv)orphan=true;
+      else if(+cv.seen)orphan=true;
+      else{const rec=netLegacySeen.get(creator);orphan=!!rec&&!rec.changed&&Date.now()-rec.first>20000}
+    }
+  }
+  if(orphan){SLOTS[i]={n:0,mx:0,sn:'',names:[]};netCleanupOrphanRoom(i);
+    if(ovOn('ovServers')||ovOn('ovCreateRoom'))paintServers();return}
   const roomMeta=(ids.map(id=>players[id]&&players[id].profile&&players[id].profile.room).find(Boolean))||{};
-  SLOTS[i]={n:ids.length,mx:clamp(+roomMeta.max||30,1,30),sn:String(roomMeta.name||('غرفة '+(i+1))).slice(0,18),names:ids.map(id=>netPlayerName(players[id]))};
+  SLOTS[i]={n:ids.length,mx:clamp(+(meta.max||roomMeta.max)||30,1,30),sn:String(meta.name||roomMeta.name||('غرفة '+(i+1))).slice(0,18),names:ids.map(id=>netPlayerName(players[id]))};
   if(ovOn('ovServers')||ovOn('ovCreateRoom'))paintServers();
 }
 function netShouldWatchLobby(){return !ROOM&&(ovOn('ovServers')||ovOn('ovCreateRoom')||ovOn('ovOnline'))}
 function netEnsureCloudSave(){if(myUid&&fbDb&&netQUid!==myUid){netQUid=myUid;if(typeof qOnUid==='function')try{qOnUid()}catch(e){console.warn('Cloud save load:',e)}}}
+let lobbySweepT=null;
 function startLobbyWatch(){
   if(lobbyUnsubs.length||!fbDb||!myUid)return;
   for(let i=0;i<10;i++){
     const playersRef=fbDb.ref('rooms/srv'+i+'/players');
+    const metaRef=fbDb.ref('rooms/srv'+i+'/meta');
     const pf=snap=>{lobbyRaw[i].players=snap.val()||{};netCleanupStale('srv'+i,lobbyRaw[i].players);paintSlot(i)};
+    const mf=snap=>{lobbyRaw[i].meta=snap.val()||null;paintSlot(i)};
     const ef=e=>{console.warn('Lobby watch:',e);netSetState('error',netErrText(e))};
-    playersRef.on('value',pf,ef);
-    lobbyUnsubs.push(()=>{try{playersRef.off('value',pf)}catch(_){}});
+    playersRef.on('value',pf,ef);metaRef.on('value',mf,ef);
+    lobbyUnsubs.push(()=>{try{playersRef.off('value',pf)}catch(_){}try{metaRef.off('value',mf)}catch(_){}});
   }
+  /* Ghost/orphan cleanup must also run when nothing changes in Firebase:
+     a static legacy presence never fires a new snapshot on its own. */
+  if(!lobbySweepT)lobbySweepT=setInterval(()=>{for(let i=0;i<10;i++){netCleanupStale('srv'+i,lobbyRaw[i].players||{});paintSlot(i)}},15000);
 }
-function stopLobbyWatch(){for(const u of lobbyUnsubs){try{u()}catch(_){}}lobbyUnsubs=[]}
+function stopLobbyWatch(){for(const u of lobbyUnsubs){try{u()}catch(_){}}lobbyUnsubs=[];if(lobbySweepT){clearInterval(lobbySweepT);lobbySweepT=null}}
 function refreshLobbyWatch(){stopLobbyWatch();SLOTS.forEach((s,i)=>{s.n=0;s.mx=0;s.sn='';s.names=[]});paintServers();startLobbyWatch()}
 function watchAuth(){
   if(watchAuth.on||!fbAuth)return;watchAuth.on=true;
@@ -8225,13 +8259,18 @@ function makeLobby(){
       const mine=players.child(myUid),myState=states.child(myUid);
       const spawn=(typeof spawnPoint==='function')?spawnPoint():{x:P1.x,z:P1.z};
       let lastData={n:G.name||'لاعب',x:+spawn.x.toFixed(1),z:+spawn.z.toFixed(1),y:0,r:0,v:0,pl:0,hp:Math.round(G.hp),w:0,sg:0,pv:G.pvp?1:0,lk:lookPres(),in:0,ix:0,iz:0,gang:G.gang||0,veh:0,cars:[],sl:0,dy:G.day,hr:+G.hour.toFixed(2),jl:0,sw:0,ht:0};
-      let playersData={},statesData={},peerCb=null,eventCbs={},closed=false,legacyMirror=false,duplicateWarned=false;
+      let playersData={},statesData={},peerCb=null,eventCbs={},closed=false,legacyMirror=false,duplicateWarned=false,joined=false,closedByHost=false;
+      const isHost=!!opts.create||(!!opts.meta&&opts.meta.createdBy===myUid);
       let lastStateSig='',lastStateWrite=0,lastProfileSig='',lastSeenWrite=0,lastPrune=0;
       const seenEventKeys=new Set(),historyChats=[];let historyDelivered=false;
       const profileOf=data=>({n:String(data.n||G.name||'لاعب').slice(0,14),lk:data.lk||lookPres(),gang:data.gang||0,room:opts.meta?{name:String(opts.meta.name||'غرفة').slice(0,18),max:clamp(+opts.meta.max||30,1,30)}:null});
       const profileNode=data=>({uid:myUid,sessionId:NET_SESSION,profile:profileOf(data),seen:netNow(),joinedAt:netNow()});
       async function registerDisconnect(){
-        await Promise.all([mine.onDisconnect().remove(),myState.onDisconnect().remove()]);
+        const jobs=[mine.onDisconnect().remove(),myState.onDisconnect().remove()];
+        /* Owner leaves (close/kill/network drop) => the server itself is
+           deleted, never left listed with a ghost host. */
+        if(isHost)jobs.push(base.onDisconnect().remove());
+        await Promise.all(jobs);
       }
       async function writePresence(data,force){
         lastData=data||lastData;
@@ -8288,7 +8327,10 @@ function makeLobby(){
         peerCb({peers});
       }
       const peerErr=e=>{console.warn('Room watch:',e);toast(netErrText(e),'bad')};
-      const playersFn=snap=>{playersData=snap.val()||{};emitPeers()};
+      const playersFn=snap=>{playersData=snap.val()||{};
+        if(joined&&!closed&&!playersData[myUid]){closedByHost=true;
+          if(ROOM===room&&netOn){toast('صاحب الغرفة طلع، فانحذف السيرفر','bad');setTimeout(()=>{try{toMain()}catch(_){leaveServer()}},0)}}
+        emitPeers()};
       const statesFn=snap=>{statesData=snap.val()||{};emitPeers()};
       const joinAt=netNow();
       const evFn=snap=>{
@@ -8325,6 +8367,7 @@ function makeLobby(){
           cur[myUid]=profile;return cur;
         }),30000,'room-join-timeout');
         if(!tx.committed){const e=new Error('room-full');e.code='net/room-full';throw e}
+        joined=true;registerDisconnect().catch(e=>console.warn('onDisconnect register:',netCode(e)));
         mine.update({seen:firebase.database.ServerValue.TIMESTAMP}).catch(e=>console.warn('Seen stamp:',netCode(e)));
         /* Capture recent chat for display only. Harmful/old actions (pay, raid,
            shots, kills) are never replayed into a newly joined client. */
@@ -8346,6 +8389,7 @@ function makeLobby(){
         throw e;
       }
       room={
+        get closedByHost(){return closedByHost},
         onPeers(cb){peerCb=cb;emitPeers();return()=>{if(peerCb===cb)peerCb=null}},
         on(type,fn){
           (eventCbs[type]||(eventCbs[type]=[])).push(fn);
@@ -8379,7 +8423,16 @@ function makeLobby(){
           try{players.off('value',playersFn)}catch(_){}
           try{states.off('value',statesFn)}catch(_){}
           try{events.off('child_added',evFn)}catch(_){}
-          try{await withTimeout(Promise.allSettled([mine.onDisconnect().cancel(),myState.onDisconnect().cancel()]),5000,'leave-timeout')}catch(_){}
+          try{await withTimeout(Promise.allSettled([mine.onDisconnect().cancel(),myState.onDisconnect().cancel(),base.onDisconnect().cancel()]),5000,'leave-timeout')}catch(_){}
+          if(isHost&&!closedByHost){
+            /* Owner exit deletes the server itself. Guard: if the same
+               account re-entered from another window, that newer session
+               owns the room now — do not delete it from under them. */
+            let mineSession=true;
+            try{const snap=await withTimeout(mine.once('value'),4000,'leave-read-timeout');const v=snap.val();
+              mineSession=!v||!v.sessionId||v.sessionId===NET_SESSION}catch(_){}
+            if(mineSession){try{await withTimeout(base.remove(),6000,'leave-timeout');return}catch(e){console.warn('Host room delete:',netCode(e))}}
+          }
           try{await withTimeout(mine.remove(),5000,'leave-timeout')}catch(_){}
           try{await withTimeout(myState.remove(),5000,'leave-timeout')}catch(_){}
         }
@@ -8461,15 +8514,19 @@ async function joinServer(idx,meta){
         }
         const fresh=Object.keys(players).filter(id=>id!==myUid&&netPlayerFresh(players[id],300000,id)).length;
         if(meta&&fresh>0){const e=new Error('room-used');e.code='net/room-used';throw e}
-        if(!meta&&fresh===0){const e=new Error('room-empty');e.code='net/room-empty';throw e}
+        /* Joining a room whose host is a stale ghost: no active player is
+           really there, so enter and take it over (same name/limit) instead
+           of refusing — the ghost server is replaced, not left blocking. */
+        const claim=!!meta||fresh===0;
         const max=meta?clamp(+meta.max||8,1,30):clamp(+curMeta.max||30,1,30);
         const name=meta?String(meta.name||('غرفة '+(slot+1))).slice(0,18):String(curMeta.name||('غرفة '+(slot+1))).slice(0,18);
-        if(!meta&&fresh>=max){const e=new Error('room-full');e.code='net/room-full';throw e}
-        netJoinText=(meta?'جارٍ إنشاء ':'جارٍ الدخول إلى ')+name+'...';paintNet();
+        if(!claim&&fresh>=max){const e=new Error('room-full');e.code='net/room-full';throw e}
+        netJoinText=(meta?'جارٍ إنشاء ':claim?'صاحب الغرفة غير موجود، أفتحها لك وأدخلك ':'جارٍ الدخول إلى ')+name+'...';paintNet();
         toast(netJoinText,'');
-        const joinP=LOBBY.join('srv'+slot,{create:!!meta,meta:{name,max}});
+        const joinP=LOBBY.join('srv'+slot,{create:claim,meta:{name,max,createdBy:claim?myUid:(curMeta.createdBy||'')}});
         try{ROOM=await withTimeout(joinP,45000,'room-join-timeout')}
         catch(e){joinP.then(room=>{if(room&&!ROOM&&room.leave)room.leave()}).catch(()=>{});throw e}
+        if(ROOM&&ROOM.closedByHost){const e=new Error('room-closed');e.code='net/room-closed';throw e}
         curSrv={idx:slot,name,max};crSlot=slot;netJoinText='';netJoinErr='';
         stopLobbyWatch();closeAllOv();startGame(true);
         return;
