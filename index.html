@@ -1014,7 +1014,7 @@ html,body{height:100%}
 </div></div>
 <div class="ov" id="ovOnline"><div class="card"><h2>اللعب الجماعي</h2><p class="sub">العب مع أصدقائك في نفس المدينة. أنشئ غرفة جديدة وحدد عدد اللاعبين، أو انضم إلى غرفة موجودة.</p><p class="st" id="onStat">جارٍ الاتصال بـ Firebase...</p>
 <div class="mlist"><button class="btn pri" id="onCreate">إنشاء غرفة</button><button class="btn pri" id="onJoin" style="background:#1a8aa8;border-color:var(--cyan);box-shadow:0 0 18px rgba(41,227,255,.4)">انضمام إلى غرفة</button><button class="btn alt" id="onBack">رجوع</button></div></div></div>
-<div class="ov" id="ovServers"><div class="card"><h2>اختر غرفة</h2><p class="sub">عشر غرف. تظهر الغرفة عندما يكون فيها لاعب.</p><p class="st" id="srvStat">جارٍ الاتصال بـ Firebase...</p><p class="sub" style="font-size:12px;opacity:.75">نسخة الأونلاين: 2026-12-30 · دخول الغرف v3 · صاحب الغرفة يطلع = السيرفر ينحذف · تحديث النهاية: بيت عزام + قفز HtanX + المهمة 53 · الإعلان مرة واحدة بس</p><div id="srvList"></div><div class="row" style="margin-top:10px"><button class="btn alt" id="srvBack">رجوع</button><button class="btn" id="srvRef" onclick="this.blur()">تحديث</button></div></div></div>
+<div class="ov" id="ovServers"><div class="card"><h2>اختر غرفة</h2><p class="sub">عشر غرف. تظهر الغرفة عندما يكون فيها لاعب.</p><p class="st" id="srvStat">جارٍ الاتصال بـ Firebase...</p><p class="sub" style="font-size:12px;opacity:.75">نسخة الأونلاين: 2026-12-30 · دخول الغرف v3 · صاحب الغرفة يطلع = السيرفر ينحذف · تحديث 2026-12-31: الوحش ينط أثناء حوار عزام عند النهر + مواجهة أرضية بلا نط + بيت عزام + المهمة 53 · الإعلان مرة واحدة بس</p><div id="srvList"></div><div class="row" style="margin-top:10px"><button class="btn alt" id="srvBack">رجوع</button><button class="btn" id="srvRef" onclick="this.blur()">تحديث</button></div></div></div>
 <div class="ov" id="ovCreateRoom"><div class="card"><h2>إنشاء غرفة</h2><p class="st" id="crStat">جارٍ الاتصال بـ Firebase...</p>
 <label class="lab" for="crName">اسم الغرفة</label><input autocomplete="off" class="nick" id="crName" maxlength="18" placeholder="مثال: عصابة الأصدقاء"/>
 <div class="lab">عدد اللاعبين: <b id="crMaxV">8</b></div><input id="crMax" max="30" min="1" type="range" value="8"/>
@@ -8039,7 +8039,7 @@ function frame(now){
    never downloads movement/events from every room. Legacy clients that wrote
    players/<uid>/presence are still read, and mirrored to while one is present. */
 const ART_URL='';
-const NET_BUILD='2026-12-30 · دخول الغرف v3 · تحديث النهاية: بيت عزام + قفز HtanX + المهمة 53 · الإعلان مرة واحدة بس';
+const NET_BUILD='2026-12-30 · دخول الغرف v3 · تحديث 2026-12-31: الوحش ينط أثناء حوار عزام عند النهر + مواجهة أرضية بلا نط + بيت عزام + المهمة 53 · الإعلان مرة واحدة بس';
 let LOBBY=null,ROOM=null,DB=null,USERC=null,myPeer=null,myUid=null,lastPres=0,netT=0,boardT=0,netState='checking',netOn=false,unsubs=[],curSrv=null,SLOTS=Array.from({length:10},()=>({n:0,mx:0,sn:'',names:[]}));
 const firebaseConfig={apiKey:"AIzaSyCyGS-vam4JRIPsqAg3Ypkpxh5t6CBqzJY",authDomain:"sotoallail.firebaseapp.com",databaseURL:"https://sotoallail-default-rtdb.firebaseio.com",projectId:"sotoallail",storageBucket:"sotoallail.firebasestorage.app",messagingSenderId:"244277684141",appId:"1:244277684141:web:e8f6a78a25c4363579e324",measurementId:"G-6280VGZ2G1"};
 let fbApp=null,fbAuth=null,fbDb=null;
@@ -9584,14 +9584,14 @@ function finalBuildMonster(parent){
     x:34,z:-48,y:0,a:Math.PI,hp:2500,maxHp:2500,state:'hidden',t:0,attack:null,cool:2,
     invuln:0,flinch:0,tired:0,shield:0,hits:0,deaths:0,checkpoint:2500,thresholds:{1750:false,1000:false,250:false},
     vx:0,vz:0,vy:0,targetX:0,targetZ:0,lockX:0,lockZ:0,didHit:false,breathT:0,
-    hopPhase:'crouch',hopT:.5,hopDur:.6,hopFromX:34,hopFromZ:-48,hopToX:34,hopToZ:-48,hopH:2.8,strafeDir:1,chainDone:false,boundIdx:-1};
+    walkPhase:0,backT:0,dashToX:34,dashToZ:-48,strafeDir:1,chainDone:false,stepT:0};
 }
 function finalMonsterReset(hp,checkpoint){
   const m=FINAL_WORLD.monster;
   m.hp=hp==null?2500:hp;m.checkpoint=checkpoint==null?m.hp:checkpoint;
   m.x=34;m.z=-48;m.y=0;m.a=Math.atan2(-(0-m.z),-8-m.x);m.state='stalk';m.t=0;m.attack=null;
   m.cool=1.6;m.invuln=0;m.flinch=0;m.tired=0;m.shield=0;m.hits=0;m.didHit=false;m.vx=m.vz=m.vy=0;
-  m.hopPhase='crouch';m.hopT=.45;m.chainDone=false;m.boundIdx=-1;m.attackCount=0;
+  m.walkPhase=0;m.backT=0;m.chainDone=false;m.stepT=0;m.attackCount=0;
   m.thresholds={1750:m.hp<=1750,1000:m.hp<=1000,250:m.hp<=250};
   m.g.visible=true;m.g.position.set(m.x,0,m.z);m.g.rotation.set(0,0,0);
   finalBossPaint();
@@ -9599,7 +9599,7 @@ function finalMonsterReset(hp,checkpoint){
 function finalBossPaint(){
   const m=FINAL_WORLD&&FINAL_WORLD.monster,bar=$('finalBoss'),fill=$('finalBossFill'),txt=$('finalBossHp');
   if(!bar||!m)return;
-  const show=finalActive()&&(FINAL.phase==='battle'||FINAL.phase==='appear');
+  const show=finalActive()&&(FINAL.phase==='battle'||FINAL.phase==='appear'||FINAL.phase==='storm');
   bar.classList.toggle('on',!!show);
   if(show){fill.style.width=clamp(m.hp/m.maxHp*100,0,100)+'%';
     txt.textContent=Math.max(0,Math.ceil(m.hp))+' / '+m.maxHp+' HP'}
@@ -9836,7 +9836,7 @@ function finalMeet(){
       [1.2,2.45,8.6],[-4.8,2.7,9.4],[-1.5,2.2,4],[2.2,2.5,1.7]),
     B(8,'عزام','لأن لي وعداً لم يكتمل. كان لي بيتٌ صغير خلف الأشجار، وطفلٌ يضحك حين أعود من النهر… وكان لي عدوٌّ لا يرحم.',
       [-4.8,2.7,9.4],[-7.5,3.6,12],[2.2,2.5,1.7],[28,5,34],'sad'),
-    B(8,'عزام','اسمعني جيداً. إذا ظهر، لا تنظر إلى عينيه طويلاً. راقب كتفيه ومخالبه. يهاجم بقوة، ثم يتعب… وفي تعبه تكمن فرصتك.',
+    B(8,'عزام','اسمعني جيداً. إذا ظهر، لا تنظر إلى عينيه طويلاً. راقب كتفيه ومخالبه. يندفع على الأرض ويضرب بقوة، ثم يتعب… وفي تعبه تكمن فرصتك.',
       [-7.5,3.6,12],[-5.8,2.8,9.8],[28,5,34],[1.8,2.5,1.7]),
     B(7,G.name,'أنا جاهز. علّمني كيف أهزمه، وسأنهي ما بدأته أنت.',
       [-5.8,2.8,9.8],[-3.8,2.55,8.2],[1.8,2.5,1.7],[-1,2.2,3.8]),
@@ -9846,44 +9846,54 @@ function finalMeet(){
 }
 function finalStorm(){
   FINAL.stormTarget=1;
+  /* الظهور بالنط يحدث أثناء الحوار نفسه عند النهر: عزام يتكلم، فينطّ الوحش
+     فجأة من الجبل/الأشجار ويهبط أمام عزام واللاعب. هذه النطة للظهور فقط —
+     في المواجهة نفسها لا ينط أبداً، هجماته كلها على الأرض. */
+  const m=FINAL_WORLD.monster;
+  m.g.visible=true;m.x=38;m.z=-58;m.y=24;m.state='crouch';m.t=0;m.hp=2500;m.checkpoint=2500;
+  m.vx=m.vz=m.vy=0;m.g.position.set(m.x,m.y,m.z);
+  FINAL.jumpT=0;FINAL.jumpStarted=false;FINAL.jumpLanded=false;
   const B=(dur,who,sub,cam,cam2,look,look2,fx,act)=>({dur:dur,who:who,sub:sub,cam:cam,cam2:cam2,look:look,look2:look2,fx:fx,act:act});
   finalSetPhase('storm',[
-    B(6,'','تتوقف كلمات عزام في منتصفها. فوق الجبال، تنزلق غيومٌ سوداء كثيفة وتغطي الشمس ببطءٍ مرعب.',
-      [-1.2,2.7,8.8],[-7,7.5,17],[2.4,2.7,1.5],[20,18,-55],'wind'),
-    B(6,'عزام','لا… ليس الآن. كنت أظن أن لدينا وقتاً أطول.',
-      [-7,7.5,17],[-5.5,3.1,10.5],[20,18,-55],[2.3,2.6,1.6],'wind'),
-    B(6,'','يبدأ المطر. أولاً قطراتٌ متفرقة على سطح النهر، ثم ستارةٌ باردة تضرب الأشجار والحجارة.',
-      [-5.5,3.1,10.5],[-9,4.2,13],[2.3,2.6,1.6],[-18,2,-12],'rain'),
-    B(6,G.name,'الرياح تشتد… والمكان يظلم كأن الليل سقط فجأة. عزام، ما هذا الصوت؟',
-      [-9,4.2,13],[-6.5,2.9,9.5],[-18,2,-12],[16,7,-42],'wind'),
-    B(6,'','من قلب الجبال يأتي زئيرٌ عميق يهزّ الصدر قبل الأرض. تتراقص الحصى، وينحني العشب تحت موجةٍ لا تُرى.',
-      [-6.5,2.9,9.5],[1.5,3.4,12],[16,7,-42],[28,8,-48],'roar',
-      ()=>{FINAL.shake=.65}),
-    B(6,'عزام','هو هنا. HtanX وجدنا. قف بجانبي… ولا تدع الخوف يسرق يدك من مقبض السيف!',
-      [1.5,3.4,12],[5.5,3,9],[28,8,-48],[2.4,2.7,1.5],'thunder',
-      ()=>{FINAL.shake=.45;FINAL.flash=.55})
+    B(6,'عزام','أما سرّي الأخير فهو—',
+      [-3.8,2.55,8.2],[-1.2,2.7,8.8],[2.4,2.7,1.5],[26,13,-48],'roar',
+      ()=>{FINAL.shake=.45}),
+    B(6,'','لا يُكمل عزام كلمته. من فوق الجبل وبين الأشجار ينطّ الوحش HtanX فجأةً فوق الوادي، وعيناه الحمراوان ثابتتان عليكما.',
+      [-8,5,18],[-4,4.2,14],[34,17,-54],[24,14,-36],'roarBig',
+      ()=>{FINAL.shake=.6}),
+    B(6,'عزام','انتبه! إنه ينطّ علينا! ابتعد عن مكان هبوطه وامسك زانريوتو!',
+      [-4,4.2,14],[7,4.6,13],[24,14,-36],[13,6,-16],'wind',
+      ()=>{FINAL.shake=.5}),
+    B(6,'','يهبط الوحش أمامكما عند ضفة النهر كجبلٍ حيّ: قرونٌ عظمية، مخالب طويلة، وقلبٌ أحمر ينبض داخل صدره الأسود. تهتزّ الأرض تحت قدميكما.',
+      [7,4.6,13],[13,5.2,4],[13,6,-16],[12,5,-13],'roarBig',
+      ()=>{FINAL.shake=1.15;FINAL.flash=.6}),
+    B(6,G.name,'عزام… إنه هنا فعلاً. هذا هو HtanX؟!',
+      [13,5.2,4],[8,3.4,8],[12,5,-13],[2.4,2.7,1.5],'thunder'),
+    B(6,'عزام','هو هنا. وجدنا أخيراً. قف بجانبي… ولا تدع الخوف يسرق يدك من مقبض السيف!',
+      [8,3.4,8],[5.5,3,9],[2.4,2.7,1.5],[12,5,-13],'rain',
+      ()=>{FINAL.shake=.45;FINAL.flash=.5})
   ],()=>finalAppear(),{save:'meet'});
 }
 function finalAppear(){
+  /* الوحش هبط خلاص وهو على الأرض أمام عزام واللاعب؛ الحوار يكمل وهو
+     يخطو على الأرض مبتعداً ليتّخذ موضع المواجهة — بلا أي نط بعد الآن */
   const world=FINAL_WORLD,m=world.monster;
-  m.g.visible=true;m.x=38;m.z=-58;m.y=24;m.state='appear';m.t=0;m.hp=2500;m.checkpoint=2500;
-  m.g.position.set(m.x,m.y,m.z);
-  finalPlacePlayer(2,8,Math.atan2(30,-58),Math.atan2(58,30));
+  m.g.visible=true;m.y=0;m.state='stalk';m.vx=m.vz=m.vy=0;
+  FINAL.appearT=0;
   const B=(dur,who,sub,cam,cam2,look,look2,fx,act)=>({dur:dur,who:who,sub:sub,cam:cam,cam2:cam2,look:look,look2:look2,fx:fx,act:act});
   finalSetPhase('appear',[
-    B(5,'','ينشقّ الظلام فوق الجبل… وتلمع عينان حمراوان قبل أن يظهر الجسد كله.',
-      [-8,5,18],[-4,4.2,14],[30,16,-52],[34,12,-55],'roar'),
-    B(5,'عزام','انتبه! إنه يقفز!',
-      [-4,4.2,14],[7,4.6,13],[34,12,-55],[25,7,-38],'wind',
-      ()=>{FINAL.shake=.5}),
-    B(6,'','يهبط الوحش HtanX أمامكما كجبلٍ حيّ: قرونٌ عظمية، مخالب طويلة، وقلبٌ أحمر ينبض داخل صدره الأسود.',
-      [7,4.6,13],[13,5.2,4],[25,7,-38],[24,5.2,-34],'roarBig',
-      ()=>{FINAL.shake=1;FINAL.flash=.7}),
+    B(5,'','يقف الوحش على الأرض أمامكما، يخدش التراب بمخالبه ويزأر في وجه العاصفة. نطّته كانت للظهور فقط… قوّته الحقيقية في اندفاعه على الأرض.',
+      [13,5.2,4],[16,4.6,-2],[12,5,-13],[17,5,-22],'roar'),
+    B(5,'عزام','هذا هو سارق عمري… راقب كتفيه: ضربة مخلب، اندفاع أرضي، نفخة نار، وضربة أرضية مدمّرة. وحين يتعب، اضرب بلا تردد.',
+      [16,4.6,-2],[8,3.4,8],[17,5,-22],[2.4,2.7,1.5],'thunder'),
+    B(6,G.name,'سأواجهه بزانريوتو يا عزام. لن يسرق عمرك مرةً أخرى.',
+      [8,3.4,8],[5,3,9],[2.4,2.7,1.5],[-1,2.3,4],'wind'),
     B(6,'عزام','هذا هو سارق عمري… لا تهرب منه، واجهه بزانريوتو. أنا أثق بك!',
-      [13,5.2,4],[8,3.4,8],[24,5.2,-34],[2.4,2.7,1.5],'thunder')
+      [5,3,9],[8,3.4,8],[-1,2.3,4],[24,5,-34],'roarBig')
   ],()=>{
     world.azzam.visible=false;world.azLabel.visible=false;
     finalMonsterReset(2500,2500);
+    const mm=world.monster;mm.x=24;mm.z=-34;mm.y=0;mm.g.position.set(mm.x,0,mm.z);
     finalBeginBattle(false);
   },{save:'battle',saveExtra:{monsterHp:2500,checkpoint:2500}});
 }
@@ -10162,7 +10172,7 @@ function finalCollide(){
   }
   const m=world.monster;
   if(m.g.visible&&FINAL.phase==='battle'){
-    const dx=x-m.x,dz=z-m.z,d=Math.hypot(dx,dz),mr=m.y>3.5?2.2:4.1;
+    const dx=x-m.x,dz=z-m.z,d=Math.hypot(dx,dz),mr=4.1;
     if(d<mr&&d>0){x=m.x+dx/d*mr;z=m.z+dz/d*mr}
   }
   P1.x=FINAL_OX+x;P1.z=FINAL_OZ+z;
@@ -10368,9 +10378,10 @@ function finalMonsterFace(dt,tx,tz,rate){
 }
 function finalMonsterPose(dt){
   const m=FINAL_WORLD.monster,t=G.t;
-  const airborne=m.y>.15;
-  const crouching=(m.state==='stalk'&&m.hopPhase==='crouch')||m.state==='telegraph';
-  const landing=m.state==='stalk'&&m.hopPhase==='land';
+  const airborne=m.y>.15&&m.state!=='crouch'; /* الهواء فقط في نطة الظهور أثناء الحوار */
+  const crouching=m.state==='telegraph'||m.state==='crouch';
+  const landing=false;
+  const speed=Math.hypot(m.vx||0,m.vz||0);
   const tired=m.state==='tired',shield=m.state==='shield',dead=m.state==='dead';
   const flinch=m.flinch>0?Math.sin(clamp(m.flinch/.32,0,1)*Math.PI):0;
   m.body.position.y=(tired?-.85:0)+(crouching?-.62:landing?-.5:airborne?.35:0)
@@ -10387,11 +10398,14 @@ function finalMonsterPose(dt){
   m.core.material.color.setHex(shield?0xffd76a:m.hp<750?0xff1028:0xff2038);
   m.coreLight.intensity=shield?2.2:1.15+Math.sin(t*5.2)*.35;
   m.eyeLight.intensity=m.hp<750?1.35:.8;
-  /* لا مشي أبداً: ساقان مثنيتان للقفز — انثناء للانطلاق، ضمّ في الهواء، امتصاص عند الهبوط */
+  /* في المواجهة يمشي ويندفع على الأرض: خطوات متناوبة؛ الضمّ في الهواء لنطة الظهور فقط */
   if(airborne){m.legL.hip.rotation.z=-.95;m.legR.hip.rotation.z=-.8;
     m.legL.shin.rotation.z=1.15;m.legR.shin.rotation.z=1.3}
-  else if(crouching||landing){m.legL.hip.rotation.z=.85;m.legR.hip.rotation.z=.95;
+  else if(crouching){m.legL.hip.rotation.z=.85;m.legR.hip.rotation.z=.95;
     m.legL.shin.rotation.z=-1.05;m.legR.shin.rotation.z=-1.15}
+  else if(speed>.4){const sw=Math.sin(m.walkPhase||0)*.58;
+    m.legL.hip.rotation.z=.18+sw;m.legR.hip.rotation.z=.18-sw;
+    m.legL.shin.rotation.z=-.22-Math.max(0,-sw)*.7;m.legR.shin.rotation.z=-.22-Math.max(0,sw)*.7}
   else{m.legL.hip.rotation.z=.18;m.legR.hip.rotation.z=.18;
     m.legL.shin.rotation.z=-.22;m.legR.shin.rotation.z=-.22}
   if(tired){
@@ -10406,15 +10420,15 @@ function finalMonsterPose(dt){
       m.armL.shoulder.rotation.z=m.armR.shoulder.rotation.z=lerp(.2,1.05,k)}
     else if(m.attack==='breath'){m.head.rotation.z=.42*k;
       m.armL.shoulder.rotation.z=m.armR.shoulder.rotation.z=lerp(.2,.9,k)}
-    else if(m.attack==='leap'){m.body.position.y-=k*.75;
+    else if(m.attack==='slam'){m.body.position.y-=k*.75;
       m.armL.shoulder.rotation.z=m.armR.shoulder.rotation.z=lerp(.2,2.25,k)}
-    if(m.attack!=='leap')m.body.position.y-=k*.45; /* انثناء الانطلاق قبل كل نطة هجومية */
+    if(m.attack!=='slam')m.body.position.y-=k*.3; /* انثناء الاستعداد الأرضي قبل الهجوم */
   }else if(m.state==='attack'){
     const k=clamp(1-m.t/(m.atkDur||1),0,1),e=Math.sin(k*Math.PI);
     if(m.attack==='claw'){m.armR.shoulder.rotation.z=lerp(2.55,-.85,k);m.armR.elbow.rotation.z=lerp(-.75,.75,k)}
     else if(m.attack==='breath'){m.head.rotation.z=.48+e*.16;
       m.armL.shoulder.rotation.z=m.armR.shoulder.rotation.z=.95+e*.25}
-    else if(m.attack==='leap'){m.armL.shoulder.rotation.z=m.armR.shoulder.rotation.z=2.3-e*.7}
+    else if(m.attack==='slam'){const sk=clamp((k-.45)/.3,0,1);m.armL.shoulder.rotation.z=m.armR.shoulder.rotation.z=lerp(2.3,-.7,sk)}
     else{m.armL.shoulder.rotation.z=m.armR.shoulder.rotation.z=1.05+Math.sin(t*13)*.28}
   }else if(shield){
     m.armL.shoulder.rotation.z=m.armR.shoulder.rotation.z=2.65;
@@ -10428,12 +10442,13 @@ function finalMonsterPose(dt){
     m.armL.shoulder.rotation.z=2.35;m.armR.shoulder.rotation.z=2.15;
     m.armL.elbow.rotation.z=-.4;m.armR.elbow.rotation.z=-.55;
   }else{
-    m.armL.shoulder.rotation.z=crouching?-.55:.28;
-    m.armR.shoulder.rotation.z=crouching?-.55:.28;
+    const armSw=speed>.4?Math.sin(m.walkPhase||0)*.34:0;
+    m.armL.shoulder.rotation.z=crouching?-.55:.28-armSw;
+    m.armR.shoulder.rotation.z=crouching?-.55:.28+armSw;
     m.armL.elbow.rotation.z=.32;m.armR.elbow.rotation.z=.32;
   }
-  m.wings[0].rotation.x=.18+Math.sin(t*3.1)*.13+(m.state==='attack'&&m.attack==='leap'?.65:0);
-  m.wings[1].rotation.x=-.18-Math.sin(t*3.1)*.13-(m.state==='attack'&&m.attack==='leap'?.65:0);
+  m.wings[0].rotation.x=.18+Math.sin(t*3.1)*.13+(airborne?.65:0);
+  m.wings[1].rotation.x=-.18-Math.sin(t*3.1)*.13-(airborne?.65:0);
   m.tailSegs.forEach((s,i)=>{s.rotation.y=Math.sin(t*3.4-i*.75)*(.16+i*.045);
     s.rotation.z=Math.cos(t*2.7-i*.6)*.05});
   if(!dead)m.g.rotation.y=m.a;
@@ -10445,25 +10460,25 @@ function finalChooseAttack(){
   const d=Math.hypot(px-m.x,pz-m.z);
   const phase=m.hp<750?3:m.hp<1500?2:1;
   let pool;
-  if(d<10)pool=['claw','claw','leap','breath'];
-  else if(d<21)pool=['charge','breath','leap','claw'];
-  else pool=['charge','leap','breath'];
-  if(phase>=2)pool.push('leap','breath');
+  if(d<10)pool=['claw','claw','slam','breath'];
+  else if(d<21)pool=['charge','breath','slam','claw'];
+  else pool=['charge','charge','breath','claw'];
+  if(phase>=2)pool.push('slam','breath');
   if(phase>=3)pool.push('charge','claw');
   let atk=pick(pool);
   if(atk===m.lastAttack&&Math.random()<.65)atk=pick(pool);
   m.lastAttack=atk;m.attack=atk;m.state='telegraph';m.didHit=false;m.chainDone=false;m.y=0;
-  m.teleDur=atk==='claw'?.74:atk==='charge'?.92:atk==='breath'?1.02:.86;
+  m.teleDur=atk==='claw'?.74:atk==='charge'?.92:atk==='breath'?1.02:.9;
   if(phase===2)m.teleDur*=.92;if(phase===3)m.teleDur*=.82;
   m.t=m.teleDur;
   m.lockX=px;m.lockZ=pz;
   finalMonsterFace(1,px,pz,10);
-  const names={claw:'قفزة المخلب!',charge:'نطّات الاندفاع!',breath:'نفخة النار السوداء من الهواء!',leap:'قفزة أرضية!'};
+  const names={claw:'ضربة المخلب!',charge:'اندفاع أرضي!',breath:'نفخة النار السوداء!',slam:'ضربة أرضية مدمّرة!'};
   finalShowSub('الوحش HtanX',names[atk]+' تفادَ الآن!','⚔️ اهزم الوحش HtanX — كل ضربة ناجحة 100');
   if(atk==='claw')finalTone(180,.7,'sawtooth',.07,55);
   else if(atk==='charge'){finalRoar(false);finalNoiseBurst(.8,300,.35,'lowpass')}
   else if(atk==='breath'){finalTone(92,1.1,'sawtooth',.09,48);finalNoiseBurst(1,900,.3,'bandpass')}
-  else{finalTone(130,.8,'sine',.09,42);finalNoiseBurst(.7,240,.4,'lowpass')}
+  else{finalTone(90,.8,'sawtooth',.09,42);finalNoiseBurst(.7,240,.4,'lowpass')}
   finalPaintTelegraph();
 }
 function finalPaintTelegraph(){
@@ -10484,7 +10499,7 @@ function finalPaintTelegraph(){
   }else if(m.attack==='breath'){
     const d=finalDecal('sector');d.visible=true;d.position.set(m.x,.1,m.z);
     d.scale.set(22,22,1);d.rotation.z=-m.a+Math.PI;d.material.color.setHex(0xff6a1e);
-  }else if(m.attack==='leap'){
+  }else if(m.attack==='slam'){
     const d=finalDecal('circle');d.visible=true;d.position.set(m.lockX,.1,m.lockZ);
     d.scale.set(9,9,1);
     const r=finalDecal('ring');r.visible=true;r.position.set(m.lockX,.12,m.lockZ);
@@ -10494,39 +10509,41 @@ function finalPaintTelegraph(){
 }
 function finalStartAttack(){
   const m=FINAL_WORLD.monster,px=P1.x-FINAL_OX,pz=P1.z-FINAL_OZ;
-  m.state='attack';m.didHit=false;m.startX=m.x;m.startZ=m.z;m.boundIdx=-1;
+  m.state='attack';m.didHit=false;m.startX=m.x;m.startZ=m.z;m.stepT=0;m.y=0;m.vy=0;
   const phase=m.hp<750?3:m.hp<1500?2:1;
-  if(m.attack==='claw'){ /* ينط على اللاعب ويضرب بالمخلب وهو في الهواء */
-    m.atkDur=phase===3?.66:.74;m.t=m.atkDur;
+  if(m.attack==='claw'){ /* اندفاع أرضي سريع ثم ضربة مخلب — بلا نط */
     const dx=m.lockX-m.x,dz=m.lockZ-m.z,l=Math.hypot(dx,dz)||1;
     const stop=Math.max(0,l-2.6);
-    m.hopToX=clamp(m.x+dx/l*stop,-62,76);m.hopToZ=clamp(m.z+dz/l*stop,-72,46);
+    m.dashToX=clamp(m.x+dx/l*stop,-62,76);m.dashToZ=clamp(m.z+dz/l*stop,-72,46);
+    m.atkDur=clamp(stop/(phase===3?30:26),.45,.82);m.t=m.atkDur;
     m.a=Math.atan2(-dz,dx);
     finalNoiseBurst(.45,1800,.34,'highpass');finalTone(900,.35,'sawtooth',.035,180);
-  }else if(m.attack==='charge'){ /* ثلاث نطّات متتالية نحو اللاعب، لا ركض على الأرض */
-    m.atkDur=phase===3?1.08:1.22;m.t=m.atkDur;
+  }else if(m.attack==='charge'){ /* اندفاع أرضي مستقيم يحرث التراب */
     const dx=m.lockX-m.x,dz=m.lockZ-m.z,l=Math.hypot(dx,dz)||1;
     m.chargeDirX=dx/l;m.chargeDirZ=dz/l;m.chargeDist=Math.min(38,l+13);
+    m.atkDur=clamp(m.chargeDist/(phase===3?34:30),.8,1.25);m.t=m.atkDur;
     m.a=Math.atan2(-dz,dx);finalRoar(false);
-  }else if(m.attack==='breath'){ /* ينط للخلف وللأعلى وينفخ النار وهو محلق */
+  }else if(m.attack==='breath'){ /* يثبّت قدميه على الأرض وينفخ النار السوداء */
     m.atkDur=1.75;m.t=1.75;m.breathT=0;
-    const dx=m.x-px,dz=m.z-pz,l=Math.hypot(dx,dz)||1;
-    m.hopToX=clamp(m.x+dx/l*6.5,-62,76);m.hopToZ=clamp(m.z+dz/l*6.5,-72,46);
+    m.dashToX=m.x;m.dashToZ=m.z;
     finalNoiseBurst(1.5,1100,.52,'bandpass');finalTone(74,1.4,'sawtooth',.1,40);
-  }else if(m.attack==='leap'){
-    m.atkDur=phase===3?.88:.96;m.t=m.atkDur;m.vy=15.5;
-    finalTone(160,.7,'sine',.08,520);
+  }else if(m.attack==='slam'){ /* يندفع على الأرض نحو الهدف ثم يضرب الأرض بذراعيه */
+    m.atkDur=phase===3?.85:.95;m.t=m.atkDur;
+    m.dashToX=clamp(m.lockX,-62,76);m.dashToZ=clamp(m.lockZ,-72,46);
+    const dx=m.dashToX-m.x,dz=m.dashToZ-m.z;
+    if(Math.hypot(dx,dz)>.5)m.a=Math.atan2(-dz,dx);
+    finalTone(90,.6,'sawtooth',.08,45);finalNoiseBurst(.5,260,.35,'lowpass');
   }
 }
 function finalEndAttack(){
   const m=FINAL_WORLD.monster;
   m.vx=m.vz=0;m.y=0;m.vy=0;
-  /* مرحلة الغضب الأخيرة: قفزة أرضية ثانية مباشرة قبل أن يتعب */
-  if(m.attack==='leap'&&m.hp<750&&!m.chainDone&&FINAL.phase==='battle'){
-    m.chainDone=true;m.state='telegraph';m.didHit=false;
-    m.teleDur=.58;m.t=.58;
+  /* مرحلة الغضب الأخيرة: ضربة أرضية ثانية مباشرة قبل أن يتعب */
+  if(m.attack==='slam'&&m.hp<750&&!m.chainDone&&FINAL.phase==='battle'){
+    m.chainDone=true;m.state='telegraph';m.didHit=false;m.y=0;
+    m.teleDur=.62;m.t=.62;
     const px=P1.x-FINAL_OX,pz=P1.z-FINAL_OZ;m.lockX=px;m.lockZ=pz;
-    finalShowSub('الوحش HtanX','قفزة ثانية! تفادَ الآن!','⚔️ اهزم الوحش HtanX — كل ضربة ناجحة 100');
+    finalShowSub('الوحش HtanX','ضربة أرضية ثانية! تفادَ الآن!','⚔️ اهزم الوحش HtanX — كل ضربة ناجحة 100');
     finalTone(130,.6,'sine',.09,42);finalPaintTelegraph();return;
   }
   m.attackCount=(m.attackCount||0)+1;
@@ -10600,12 +10617,8 @@ function finalDamageMonster(amount,hitX,hitZ){
     }
   }
   if(m.hits%5===0&&m.state==='stalk'){
-    /* ينسحب بنطة طويلة للخلف بدل الاختفاء */
-    const px=P1.x-FINAL_OX,pz=P1.z-FINAL_OZ;
-    const dx=m.x-px,dz=m.z-pz,l=Math.hypot(dx,dz)||1;
-    m.hopFromX=m.x;m.hopFromZ=m.z;
-    m.hopToX=clamp(m.x+dx/l*13,-62,76);m.hopToZ=clamp(m.z+dz/l*13,-72,46);
-    m.hopDur=.62;m.hopH=4.2;m.hopT=.62;m.hopPhase='air';m.cool=Math.max(m.cool,.9);
+    /* ينسحب مندفعاً على الأرض للخلف بدل الاختفاء — بلا نط */
+    m.backT=.55;m.cool=Math.max(m.cool,.9);
     finalNoiseBurst(.5,700,.28,'bandpass');
   }
   return true;
@@ -10647,128 +10660,109 @@ function finalBattleTick(dt){
   if(m.invuln>0)m.invuln-=dt;
   if(m.flinch>0)m.flinch-=dt;
   if(G.t-FINAL.lastHurt>6&&G.hp<100)G.hp=Math.min(100,G.hp+dt*3.2);
+  m.y=0;m.vy=0; /* المواجهة أرضية بالكامل: النط كان للظهور أثناء الحوار فقط */
   if(m.state==='stalk'){
-    /* HtanX لا يمشي أبداً: ينط فقط — انثناء، قفزة في الهواء، هبوط، ثم نطة أخرى */
+    /* يمشي ويندفع على الأرض: يقترب، يدور حول اللاعب، ويتراجع إذا لصق به */
     const phase=m.hp<750?3:m.hp<1500?2:1;
     m.cool-=dt;
-    if(!m.hopPhase){m.hopPhase='crouch';m.hopT=.4}
-    if(m.hopPhase==='crouch'){
-      m.vx=m.vz=0;m.y=0;finalMonsterFace(dt,px,pz,5.2);
-      m.hopT-=dt*(m.flinch>0?.45:1);
-      if(m.hopT<=0){
-        if(m.cool<=0){finalChooseAttack()}
-        else{
-          const desired=phase===3?10.5:12;
-          let tx,tz;
-          if(d>desired+2.5){ /* نطة طويلة تقرّبه من اللاعب */
-            const step=Math.min(d-desired+2,phase===3?15:12.5);
-            tx=m.x+dx/d*step;tz=m.z+dz/d*step;
-          }else if(d<7.5){ /* نطة للخلف والجانب إذا اقترب اللاعب */
-            if(Math.random()<.4)m.strafeDir*=-1;
-            tx=m.x-dx/d*8+(-dz/d)*m.strafeDir*5;tz=m.z-dz/d*8+(dx/d)*m.strafeDir*5;
-          }else{ /* نطة جانبية حول اللاعب، وأحياناً نطة انقضاض قريبة */
-            if(Math.random()<.28)m.strafeDir*=-1;
-            const inward=Math.random()<.3?-3.2:.6;
-            tx=m.x+(-dz/d)*m.strafeDir*(phase===3?11:9)+dx/d*inward;
-            tz=m.z+(dx/d)*m.strafeDir*(phase===3?11:9)+dz/d*inward;
-          }
-          m.hopFromX=m.x;m.hopFromZ=m.z;
-          m.hopToX=clamp(tx,-62,76);m.hopToZ=clamp(tz,-72,46);
-          const hopLen=Math.hypot(m.hopToX-m.x,m.hopToZ-m.z);
-          m.hopDur=clamp(hopLen/(phase===3?23:19),.42,.78);
-          m.hopH=2.4+hopLen*.14;m.hopT=m.hopDur;m.hopPhase='air';
-          finalNoiseBurst(.3,300,.2,'lowpass');
-        }
-      }
-    }else if(m.hopPhase==='air'){
-      m.hopT-=dt;
-      const k=clamp(1-m.hopT/m.hopDur,0,1);
-      m.x=lerp(m.hopFromX,m.hopToX,k);m.z=lerp(m.hopFromZ,m.hopToZ,k);
-      m.y=Math.sin(k*Math.PI)*m.hopH;
-      m.vx=(m.hopToX-m.hopFromX)/m.hopDur;m.vz=(m.hopToZ-m.hopFromZ)/m.hopDur;
-      finalMonsterFace(dt,px,pz,3.2);
-      if(k>=1){m.y=0;m.vx=m.vz=0;m.hopPhase='land';
-        m.hopT=phase===3?.16:.24;
-        finalNoiseBurst(.4,190,.34,'lowpass');
-        bloodBurst(FINAL_OX+m.x,.7,FINAL_OZ+m.z,20,0x8a7350);
-        if(d<17)FINAL.shake=Math.max(FINAL.shake,.26);
-        if(d<6.2&&P1.y<.9)finalPlayerHurt(12,dx,dz); /* صدمة هبوط قريبة */
-      }
-    }else{ /* land: امتصاص الهبوط لحظة ثم انثناء النطة التالية */
-      m.vx=m.vz=0;m.y=0;finalMonsterFace(dt,px,pz,5.2);
-      m.hopT-=dt;
-      if(m.hopT<=0){m.hopPhase='crouch';m.hopT=phase===3?.22:phase===2?.3:.4}
+    if(m.backT>0)m.backT-=dt;
+    finalMonsterFace(dt,px,pz,phase===3?4.6:3.8);
+    let mx=0,mz=0,speed=0;
+    const desired=phase===3?10:11.5;
+    if(m.backT>0){mx=-dx/d;mz=-dz/d;speed=13}
+    else if(d>desired+1.5){mx=dx/d;mz=dz/d;speed=phase===3?8.4:phase===2?7.2:6.2}
+    else if(d<7){
+      if(Math.random()<dt*.5)m.strafeDir*=-1;
+      mx=-dx/d*.72+(-dz/d)*m.strafeDir*.7;mz=-dz/d*.72+(dx/d)*m.strafeDir*.7;speed=5.6;
+    }else{
+      if(Math.random()<dt*.28)m.strafeDir*=-1;
+      const inward=Math.sin(G.t*.9)*.35;
+      mx=(-dz/d)*m.strafeDir+dx/d*inward;mz=(dx/d)*m.strafeDir+dz/d*inward;
+      speed=phase===3?5.6:4.8;
     }
+    const ml=Math.hypot(mx,mz)||1;
+    if(m.flinch>0)speed*=.45;
+    m.vx=mx/ml*speed;m.vz=mz/ml*speed;
+    m.x=clamp(m.x+m.vx*dt,-62,76);m.z=clamp(m.z+m.vz*dt,-72,46);
+    m.walkPhase=(m.walkPhase||0)+dt*speed*1.35;
+    m.stepT-=dt;
+    if(speed>6&&m.stepT<=0){m.stepT=.34;
+      finalNoiseBurst(.22,170,.2,'lowpass');
+      bloodBurst(FINAL_OX+m.x,.6,FINAL_OZ+m.z,10,0x8a7350)}
+    if(m.cool<=0)finalChooseAttack();
   }else if(m.state==='telegraph'){
     m.vx=m.vz=0;
-    if(m.attack!=='charge'&&m.attack!=='leap')finalMonsterFace(dt,px,pz,2.2);
-    if((m.attack==='leap'||m.attack==='claw')&&m.t<.24){m.lockX=px;m.lockZ=pz}
+    if(m.attack!=='charge'&&m.attack!=='slam')finalMonsterFace(dt,px,pz,2.2);
+    if((m.attack==='slam'||m.attack==='claw')&&m.t<.24){m.lockX=px;m.lockZ=pz}
     finalPaintTelegraph();
     m.t-=dt;
     if(m.t<=0)finalStartAttack();
   }else if(m.state==='attack'){
     m.t-=dt;
     if(m.attack==='claw'){
-      const k=clamp(1-m.t/m.atkDur,0,1);
-      m.x=lerp(m.startX,m.hopToX,k);m.z=lerp(m.startZ,m.hopToZ,k);
-      m.y=Math.sin(k*Math.PI)*3.4;
-      if(!m.didHit&&k>.5){
+      const k=clamp(1-m.t/m.atkDur,0,1),e=k*(2-k);
+      const nx=lerp(m.startX,m.dashToX,e),nz=lerp(m.startZ,m.dashToZ,e);
+      m.vx=(nx-m.x)/Math.max(dt,.001);m.vz=(nz-m.z)/Math.max(dt,.001);
+      m.x=nx;m.z=nz;m.walkPhase=(m.walkPhase||0)+dt*16;
+      if(!m.didHit&&k>.55){
         m.didHit=true;
         const ang=Math.acos(clamp((dx*Math.cos(m.a)+dz*-Math.sin(m.a))/d,-1,1));
         if(d<8.8&&ang<1.1)finalPlayerHurt(22,dx,dz);
         finalNoiseBurst(.35,2400,.25,'highpass');
       }
-      if(k>=1){m.y=0;bloodBurst(FINAL_OX+m.x,.7,FINAL_OZ+m.z,22,0x8a7350)}
+      if(k>=1){m.vx=m.vz=0;bloodBurst(FINAL_OX+m.x,.7,FINAL_OZ+m.z,22,0x8a7350)}
     }else if(m.attack==='charge'){
       const k=clamp(1-m.t/m.atkDur,0,1);
       const dist=(m.chargeDist||30)*k;
       m.x=clamp(m.startX+m.chargeDirX*dist,-62,76);
       m.z=clamp(m.startZ+m.chargeDirZ*dist,-72,46);
-      m.y=Math.abs(Math.sin(k*Math.PI*3))*2.9; /* ثلاث نطّات متتالية */
-      const bound=Math.min(2,Math.floor(k*3));
-      if(bound!==m.boundIdx){m.boundIdx=bound;m.didHit=false;
-        finalNoiseBurst(.35,210,.3,'lowpass');
+      m.vx=m.chargeDirX*(m.chargeDist/m.atkDur);m.vz=m.chargeDirZ*(m.chargeDist/m.atkDur);
+      m.walkPhase=(m.walkPhase||0)+dt*22;
+      m.stepT-=dt;
+      if(m.stepT<=0){m.stepT=.17;
+        finalNoiseBurst(.3,200,.32,'lowpass');
         bloodBurst(FINAL_OX+m.x,.7,FINAL_OZ+m.z,18,0x8a7350);
         FINAL.shake=Math.max(FINAL.shake,.3)}
       if(!m.didHit&&d<5.6){m.didHit=true;finalPlayerHurt(26,dx,dz)}
       if(m.x<=-61||m.x>=75||m.z<=-71||m.z>=45)m.t=Math.min(m.t,.08);
     }else if(m.attack==='breath'){
-      const bk=clamp(1-m.t/m.atkDur,0,1);
-      m.x=lerp(m.startX,m.hopToX,Math.min(1,bk*1.6));
-      m.z=lerp(m.startZ,m.hopToZ,Math.min(1,bk*1.6));
-      m.y=Math.sin(bk*Math.PI)*4.6; /* ينفخ وهو محلق في الهواء */
+      m.vx=m.vz=0;
       finalMonsterFace(dt,px,pz,1.15);
       m.breathT-=dt;
       const fx=Math.cos(m.a),fz=-Math.sin(m.a);
       const hx=FINAL_OX+m.x+fx*3.4,hz=FINAL_OZ+m.z+fz*3.4;
       if(m.breathT<=0){m.breathT=.055;
-        bloodBurst(hx+rnd(-1,1),5.7+rnd(-.5,.5),hz+rnd(-1,1),12,Math.random()<.5?0xff6a1e:0x8a1420);
-        goldBurst(hx,5.6,hz,4)}
+        bloodBurst(hx+rnd(-1,1),5.4+rnd(-.5,.5),hz+rnd(-1,1),12,Math.random()<.5?0xff6a1e:0x8a1420);
+        goldBurst(hx,5.3,hz,4)}
       const ang=Math.acos(clamp((dx*fx+dz*fz)/d,-1,1));
       if(d<22&&ang<.44&&P1.y<1.15){
         G.hp-=dt*16;FINAL.lastHurt=G.t;playerBlood(2);
         if(G.hp<=0)finalPlayerDeath();
       }
-    }else if(m.attack==='leap'){
-      const k=1-clamp(m.t/m.atkDur,0,1);
-      m.x=lerp(m.startX,m.lockX,k);m.z=lerp(m.startZ,m.lockZ,k);
-      m.y=Math.sin(k*Math.PI)*11.5;
-      if(k>=.98&&!m.didHit){
-        m.didHit=true;m.y=0;FINAL.shake=1;FINAL.flash=.32;
+    }else if(m.attack==='slam'){
+      const k=clamp(1-m.t/m.atkDur,0,1);
+      if(k<.45){ /* اندفاع أرضي نحو نقطة الضربة */
+        const e=k/.45,nx=lerp(m.startX,m.dashToX,e),nz=lerp(m.startZ,m.dashToZ,e);
+        m.vx=(nx-m.x)/Math.max(dt,.001);m.vz=(nz-m.z)/Math.max(dt,.001);
+        m.x=nx;m.z=nz;m.walkPhase=(m.walkPhase||0)+dt*18;
+      }else{m.vx=m.vz=0;m.x=m.dashToX;m.z=m.dashToZ}
+      if(k>=.62&&!m.didHit){
+        m.didHit=true;FINAL.shake=1;FINAL.flash=.32;
         finalNoiseBurst(1,220,.65,'lowpass');finalTone(54,1,'sine',.12,30);
         bloodBurst(FINAL_OX+m.x,.8,FINAL_OZ+m.z,46,0x8a7350);
+        bloodPool(FINAL_OX+m.x,FINAL_OZ+m.z,2.6);
         const dd=Math.hypot(px-m.x,pz-m.z);
         if(dd<9.8&&P1.y<1.05)finalPlayerHurt(32,px-m.x,pz-m.z);
       }
     }
     if(m.t<=0&&FINAL.phase==='battle')finalEndAttack();
   }else if(m.state==='tired'){
-    m.vx=m.vz=0;m.y=0;m.t-=dt;
+    m.vx=m.vz=0;m.t-=dt;
     if(Math.random()<dt*3)finalNoiseBurst(.35,620,.12,'bandpass');
-    if(m.t<=0){m.state='stalk';m.hopPhase='crouch';m.hopT=.3;m.cool=m.hp<750?.55:.85;
+    if(m.t<=0){m.state='stalk';m.cool=m.hp<750?.55:.85;
       finalShowSub('الوحش HtanX','استعاد الوحش قوته… راقب هجومه القادم!','⚔️ اهزم الوحش HtanX — كل ضربة ناجحة 100')}
   }else if(m.state==='shield'){
-    m.vx=m.vz=0;m.y=0;m.t-=dt;
+    m.vx=m.vz=0;m.t-=dt;
     if(Math.random()<dt*8)goldBurst(FINAL_OX+m.x+rnd(-2,2),rnd(2,7),FINAL_OZ+m.z+rnd(-2,2),8);
     if(m.t<=0){m.state='tired';m.t=4.0;
       finalShowSub('الوحش HtanX','انكسر درع الغضب والوحش منهك… اضربه الآن!','⚔️ الوحش متعب — هاجم بزانريوتو')}
@@ -10778,14 +10772,47 @@ function finalBattleTick(dt){
 }
 function finalAppearTick(dt){
   const m=FINAL_WORLD.monster;
-  if(FINAL.phase==='appear'){
-    const total=22,elapsed=total-FINAL.beats.reduce((a,b,i)=>a+(i>=FINAL.beat?b.dur:0),0)+FINAL.t;
-    const k=clamp(elapsed/13,0,1);
-    if(k<.72){m.x=lerp(38,27,k/.72);m.z=lerp(-58,-40,k/.72);m.y=lerp(24,10,k/.72)}
-    else{const q=(k-.72)/.28;m.x=lerp(27,24,q);m.z=lerp(-40,-34,q);m.y=lerp(10,0,q*q)}
-    m.a=Math.atan2(-(8-m.z),2-m.x);
-    m.state='stalk';m.vx=8;m.vz=8;
+  if(FINAL.phase==='storm'){
+    /* نطة الظهور الوحيدة: من الجبل/الأشجار (38,-58) إلى أمام عزام واللاعب
+       عند النهر (12,-13)، أثناء كلام عزام نفسه */
+    FINAL.jumpT=(FINAL.jumpT||0)+dt;
+    const t=FINAL.jumpT;
+    if(t<5){ /* جاثم فوق الجبل وعيناه تلمعان قبل الانقضاض */
+      m.state='crouch';m.x=38;m.z=-58;m.y=24;m.vx=m.vz=0;
+    }else if(t<18){
+      if(!FINAL.jumpStarted){FINAL.jumpStarted=true;finalRoar(true);
+        finalNoiseBurst(1.2,700,.5,'bandpass');FINAL.shake=Math.max(FINAL.shake,.55)}
+      const k=clamp((t-5)/13,0,1),e=k*k*(3-2*k);
+      m.state='appear';
+      m.x=lerp(38,12,e);m.z=lerp(-58,-13,e);
+      m.y=lerp(24,0,k)+Math.sin(k*Math.PI)*13;
+      m.vx=(12-38)/13;m.vz=(-13+58)/13;
+    }else{
+      m.state='stalk';m.x=12;m.z=-13;m.y=0;m.vx=m.vz=0;
+      if(!FINAL.jumpLanded){FINAL.jumpLanded=true;
+        FINAL.shake=1.2;FINAL.flash=.6;
+        finalRoar(true);finalThunder();
+        finalNoiseBurst(1.1,190,.72,'lowpass');
+        bloodBurst(FINAL_OX+m.x,.8,FINAL_OZ+m.z,64,0x8a7350);
+        bloodBurst(FINAL_OX+m.x+2,.6,FINAL_OZ+m.z+1.5,36,0x6d5638);
+        bloodPool(FINAL_OX+m.x,FINAL_OZ+m.z,3);
+      }
+    }
+    m.a=Math.atan2(-(4-m.z),-1-m.x);
     finalMonsterPose(dt);
+    finalBossPaint();
+  }else if(FINAL.phase==='appear'){
+    /* بعد الهبوط يخطو على الأرض نحو موضع المواجهة أثناء بقية الحوار */
+    FINAL.appearT=(FINAL.appearT||0)+dt;
+    const k=clamp(FINAL.appearT/16,0,1),e=k*k*(3-2*k);
+    const nx=lerp(12,24,e),nz=lerp(-13,-34,e);
+    m.vx=k<1?(nx-m.x)/Math.max(dt,.001):0;
+    m.vz=k<1?(nz-m.z)/Math.max(dt,.001):0;
+    m.x=nx;m.z=nz;m.y=0;m.state='stalk';
+    m.walkPhase=(m.walkPhase||0)+dt*Math.hypot(m.vx,m.vz)*1.35;
+    m.a=Math.atan2(-(4-m.z),-1-m.x);
+    finalMonsterPose(dt);
+    finalBossPaint();
   }else if(FINAL.phase==='monsterDeath'){
     m.t-=dt;finalMonsterPose(dt);
   }
