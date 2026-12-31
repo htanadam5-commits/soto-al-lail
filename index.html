@@ -327,6 +327,19 @@ body{background:#05060d}
 /* Fourth main-menu slide: complete Zanryuto gold banner */
 #menuArt .s4{inset:0!important;left:0!important;top:0!important;width:100%!important;height:100%!important;object-fit:cover!important;object-position:center!important;padding:0!important;border:0!important;border-radius:0!important;background:#b87908!important;z-index:2!important}
 #menuArt .zan-info{display:none!important}
+#tutBox{position:absolute;top:138px;left:50%;transform:translateX(-50%);z-index:46;display:none;align-items:center;gap:10px;background:rgba(8,10,22,.92);border:1.5px solid var(--gold);border-radius:14px;padding:8px 14px;max-width:min(92vw,560px);pointer-events:none;box-shadow:0 6px 24px rgba(0,0,0,.5)}
+#tutBox.on{display:flex}
+#tutArrow{font-size:26px;color:var(--gold);display:inline-block;transition:transform .15s}
+#tutTxt{font-weight:800;font-size:15px;line-height:1.5}
+#tutStep{color:var(--gold);font-size:12px;font-weight:900;white-space:nowrap}
+#tutSkip{pointer-events:auto;background:#1a2038;color:#fff;border:1px solid var(--line);border-radius:9px;padding:5px 12px;font-family:var(--ui);font-weight:800;cursor:pointer}
+#dailyGrid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:10px 0}
+.dayCell{border:1px solid var(--line);border-radius:10px;padding:8px 2px;text-align:center;background:rgba(255,255,255,.04)}
+.dayCell b{display:block;font-size:13px}.dayCell span{display:block;font-size:11px;color:var(--mute)}
+.dayCell.today{border-color:var(--gold);background:rgba(255,200,61,.14);box-shadow:0 0 12px rgba(255,200,61,.35)}
+.dayCell.done{opacity:.55;border-color:var(--good)}
+#app.final #tutBox,#app.cine #tutBox{display:none!important}
+@media(max-width:560px){#dailyGrid{grid-template-columns:repeat(4,1fr)}#tutBox{top:118px}#tutTxt{font-size:13px}}
 </style>
 <style>/* host bottom bar clearance */.ui{padding-bottom:max(10px,env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}</style>
 
@@ -816,6 +829,7 @@ html,body{height:100%}
 <div class="bar dr"><i id="bDr"></i><span>عطش</span></div>
 </div>
 <div id="toasts"></div>
+<div id="tutBox"><span id="tutArrow">▲</span><div><div id="tutTxt"></div><div id="tutStep"></div></div><button id="tutSkip" type="button">تخطي التعليم</button></div>
 <div class="mid"></div>
 <div id="prompt"><div id="pTxt"></div><div id="prog"><i id="progI"></i></div></div>
 </div>
@@ -1002,19 +1016,22 @@ html,body{height:100%}
 <div class="chips" id="nowTime"><button class="chip" data-h="7">صباح</button><button class="chip" data-h="12">ظهر</button><button class="chip" data-h="18.5">مساء</button><button class="chip" data-h="22">ليل</button></div>
 <div class="lab">اللاعبون في الغرفة</div><div id="mnPlayers"></div><div class="row"><button class="btn alt" id="mnGang">العصابة</button><button class="btn alt" id="mnInv">المجوهرات</button></div>
 <div class="row"><button class="btn alt" id="mnRecord" style="border-color:#d7a83c;color:#ffe29a">📜 سجل إنجازاتي</button><button class="btn alt" id="mnAch" style="border-color:#d7a83c;color:#ffe29a">🏆 إنجازاتي</button></div>
+<div class="row"><button class="btn alt" id="mnDaily" style="border-color:#d7a83c;color:#ffe29a">🎁 المكافأة اليومية</button><button class="btn alt" id="mnTut">🎓 إعادة التعليم</button></div>
+<div class="row"><button class="btn alt" id="mnRace">🏁 سباق جماعي (أونلاين)</button><button class="btn alt" id="mnHeist">🏦 سرقة بنك جماعية (أونلاين)</button></div>
 <div class="lab">أغنى اللصوص</div>
 <div class="lb" id="mnBoard"><span></span><span>لا توجد بيانات بعد</span><span></span></div>
 <div class="mlist">
 <button class="btn pri" id="mnBack">تابع اللعب</button>
 <div class="row"><button class="btn alt" id="mnMap">الخريطة</button><button class="btn alt" id="mnSet">الإعدادات</button><button class="btn alt" id="mnMute">الصوت: يعمل</button></div>
-<div class="row"><button class="btn alt" id="mnPvp">القتال بين اللاعبين: متوقف</button><button class="btn alt" id="mnInvite" style="display:none">انسخ رابط اللعبة</button></div>
+<div class="row"><button class="btn alt" id="mnPvp">القتال بين اللاعبين: متوقف</button></div>
 <button class="btn alt" id="mnMain">القائمة الرئيسية</button>
 </div>
 <p class="note" id="mnLink"></p>
 </div></div>
+<div class="ov" id="ovDaily"><div class="card"><h2>🎁 المكافآت اليومية</h2><p class="sub" id="dailySub"></p><div id="dailyGrid"></div><p class="note">ادخل كل يوم وتكبر مكافأتك لين 150,000$ ولقب «الوفي» في اليوم السابع. إذا غبت يوم ترجع السلسلة لليوم الأول.</p><div class="row"><button class="btn pri" id="dailyClaim" style="flex:1">🎁 استلم</button><button class="btn alt" id="dailyClose" style="flex:1">إغلاق</button></div></div></div>
 <div class="ov" id="ovOnline"><div class="card"><h2>اللعب الجماعي</h2><p class="sub">العب مع أصدقائك في نفس المدينة. أنشئ غرفة جديدة وحدد عدد اللاعبين، أو انضم إلى غرفة موجودة.</p><p class="st" id="onStat">جارٍ الاتصال بـ Firebase...</p>
 <div class="mlist"><button class="btn pri" id="onCreate">إنشاء غرفة</button><button class="btn pri" id="onJoin" style="background:#1a8aa8;border-color:var(--cyan);box-shadow:0 0 18px rgba(41,227,255,.4)">انضمام إلى غرفة</button><button class="btn alt" id="onBack">رجوع</button></div></div></div>
-<div class="ov" id="ovServers"><div class="card"><h2>اختر غرفة</h2><p class="sub">عشر غرف. تظهر الغرفة عندما يكون فيها لاعب.</p><p class="st" id="srvStat">جارٍ الاتصال بـ Firebase...</p><p class="sub" style="font-size:12px;opacity:.75">نسخة الأونلاين: 2026-12-30 · دخول الغرف v3 · صاحب الغرفة يطلع = السيرفر ينحذف · تحديث 2026-12-31: الوحش ينط أثناء حوار عزام عند النهر + مواجهة أرضية بلا نط + بيت عزام + المهمة 53 · الإعلان مرة واحدة بس</p><div id="srvList"></div><div class="row" style="margin-top:10px"><button class="btn alt" id="srvBack">رجوع</button><button class="btn" id="srvRef" onclick="this.blur()">تحديث</button></div></div></div>
+<div class="ov" id="ovServers"><div class="card"><h2>اختر غرفة</h2><p class="sub">عشر غرف. تظهر الغرفة عندما يكون فيها لاعب.</p><p class="st" id="srvStat">جارٍ الاتصال بـ Firebase...</p><p class="sub" style="font-size:12px;opacity:.75">نسخة الأونلاين: 2026-12-30 · دخول الغرف v3 · صاحب الغرفة يطلع = السيرفر ينحذف · تحديث 2026-12-31: تحديث التحسينات والمكافآت اليومية — تعليم للجديد + أحداث عشوائية + حوارات أكثر + سباقات وسرقة بنك جماعية + أصوات جديدة + أداء أخف · الوحش ينط أثناء حوار عزام ثم مواجهة أرضية + بيت عزام + المهمة 53 · الإعلان مرة واحدة بس</p><div id="srvList"></div><div class="row" style="margin-top:10px"><button class="btn alt" id="srvBack">رجوع</button><button class="btn" id="srvRef" onclick="this.blur()">تحديث</button></div></div></div>
 <div class="ov" id="ovCreateRoom"><div class="card"><h2>إنشاء غرفة</h2><p class="st" id="crStat">جارٍ الاتصال بـ Firebase...</p>
 <label class="lab" for="crName">اسم الغرفة</label><input autocomplete="off" class="nick" id="crName" maxlength="18" placeholder="مثال: عصابة الأصدقاء"/>
 <div class="lab">عدد اللاعبين: <b id="crMaxV">8</b></div><input id="crMax" max="30" min="1" type="range" value="8"/>
@@ -4540,6 +4557,7 @@ function talkWorker(b,npc){
   if(k==='hub')add('افتح لوحة المخبأ',()=>{closeTalk();hubPanel(false)});
   if(b.T.kind==='sale')add('أريد شراء هذا البيت',()=>setTalkText('الشراء والتفاوض على السعر مع المضيفة برا عند باب البيت، مو من داخل.'));
   if(canHold(b))add(G.wep==='fist'?'(للسطو تحتاج سلاحاً)':'ارفع السلاح: عطني فلوسك!',()=>holdUp(b,npc),G.wep==='fist');
+  if(typeof updTalkExtra==='function')updTalkExtra(b,npc,add);
   add('كيف الأحوال؟',()=>setTalkText(pick(CHAT)));add('إنهاء الحديث',closeTalk);
   openTalk(npc.name+' — '+npc.role,k==='swordshop'
     ?(G.zanryuto?'أهلاً بمالك زانريوتو. الغمد ما زال ينتظرك في الصندوق الزجاجي، والسيف على خصرك يليق بك.'
@@ -4569,7 +4587,9 @@ function holdUp(b,npc){
 }
 function finishHold(b,npc){
   const rg=b.T.loot||HOLD[b.k]||[400,900];
-  const v=b.k==='bank'?Math.round(rnd(1500,3500)*G.mult):Math.round(rnd(rg[0],rg[1])*G.mult);G.money+=v;
+  let v=b.k==='bank'?Math.round(rnd(1500,3500)*G.mult):Math.round(rnd(rg[0],rg[1])*G.mult);
+  if(b.k==='bank'&&typeof qOthersInside==='function'&&qOthersInside(b)>0){const bonus=Math.round(v*.5);v+=bonus;setTimeout(()=>toast('🏦 مكافأة سرقة جماعية: لاعب معك داخل البنك +'+fmt(bonus),'gold'),900)}
+  G.money+=v;
   if(b.k==='bank'&&INT&&INT.room.bankGate){INT.room.bankGate.target=1;
     beep(990,.12,'square',.06);setTimeout(()=>{beep(300,.25,'square',.07,90);toast('🔓 فتح الموظف القفل الكبير خوفاً وسقطت السلسلة — الخزنة خلفها!','gold')},600)}G.stats.heists++;G.stats.best=Math.max(G.stats.best,v);handsUp(npc.g,false);
   if(b.k==='jewel'||b.k==='goldshop'){const item=pick(JEWEL_STOCK);G.jewelry.push({name:item[0],price:item[1],at:Date.now(),stolen:true});toast('أخذت أيضاً '+item[0]+' — بعها في المخبأ','gold')}
@@ -5972,6 +5992,7 @@ function nearestAction(){
   const ride=rideOffer();
   if(ride)return{label:'اركب مع '+ride.owner+' ('+(ride.count+1)+'/4)',fn:()=>enterPassenger(ride)};
   for(const c of CARS)if(!c.own&&d2(P1.x,P1.z,c.x,c.z)<3.8)return{label:c.mine?'اركب سيارتك':'اسرق السيارة',fn:()=>enterCar(c)};
+  if(typeof updEvAction==='function'){const ea=updEvAction();if(ea)return ea}
   if(typeof qNearestAction==='function'){const qa=qNearestAction();if(qa)return qa}
   for(const p of PEDS)if(p.done<=0&&p.kind!=='dead'&&!p.fall&&!p.qfoe&&d2(P1.x,P1.z,p.x,p.z)<2)return{label:'تحدث مع المارّ',fn:()=>talkPed(p)};
   return null;
@@ -6152,6 +6173,7 @@ function hurt(n){
 }
 function bust(why,arrest){
   if(G.state!=='play')return;
+  if(typeof updEvBust==='function')updEvBust();
   if(typeof qEv==='function')qEv('bust');
   if(PK.on)pickClose();closeSafeDial();closePanel();closeTalk();if(G.state==='story')endZanStory();
   const lost=G.money;G.money=0;
@@ -6200,8 +6222,8 @@ function swingSword(){
   P1.combo=P1.comboT>0?(P1.combo+1)%3:0;P1.comboT=1.15;
   const combo=P1.combo,dmg=WEP.zanryuto.dmg*(combo===2?1.7:1),range=combo===2?4.4:3.8;
   P1.swingT=WEP.zanryuto.rate;P1.swing=1;P1.swingSeq++;P1.swingBuf=0;
-  if(combo===2){beep(700,.3,'sawtooth',.05,140);setTimeout(()=>beep(1800,.22,'triangle',.04,300),60);G.shake=Math.max(G.shake,.14)}
-  else{beep(combo?1100:1400,.16,'sawtooth',.035,320);setTimeout(()=>beep(900,.12,'triangle',.025,240),40)}
+  if(typeof updSwordSound==='function')updSwordSound(combo);
+  if(combo===2)G.shake=Math.max(G.shake,.14)
   spawnSlash(combo);
   camera.getWorldDirection(dirV);let fx=dirV.x,fz=dirV.z;const fl=Math.hypot(fx,fz)||1;fx/=fl;fz/=fl;
   const inArc=(x,z,r)=>{const vx=x-P1.x,vz=z-P1.z,d=Math.hypot(vx,vz);return d<r&&(d<1.2||(vx*fx+vz*fz)/(d||1)>.25)};
@@ -6307,7 +6329,7 @@ function pickpocket(p){p.done=25;P1.busy={type:'pp',t:0,dur:.55};const ok=Math.r
   setTimeout(()=>{if(ok){const v=Math.round(rnd(30,120)*G.mult);G.money+=v;toast('نشل ناجح +'+fmt(v),'gold');beep(880,.08,'square',.05);beep(1320,.1,'square',.05)}else{toast('انتبه لك المارّ وصرخ!','bad');crime(24);p.flee=6;beep(200,.3,'sawtooth',.07)}},420)}
 function ejectDriver(c){const d=c.g.userData.driver;if(!d)return;c.g.remove(d);c.g.userData.driver=null;c.driver=false;
   const side=Math.sin(c.a),p=newPed('walk',c.x+Math.sin(c.a)*2.4,c.z-Math.cos(c.a)*2.4);p.road=null;p.fall=1.8;p.flee=9;p.g.position.y=.5;scene.remove(p.g);scene.add(p.g);toast('السائق سقط من السيارة وهو يصرخ!','');beep(240,.4,'sawtooth',.06,120)}
-function enterCar(c){const mine=!!c.mine;c.own=true;c.parked=false;c.road=null;P1.car=c;P1.g.visible=false;if(!mine){G.stats.cars++;
+function enterCar(c){if(c.type==='htanx')setTimeout(()=>{ensureAudio();beep(70,.7,'sawtooth',.09,320);if(typeof updSndStats!=='undefined')updSndStats.engine++},50);const mine=!!c.mine;c.own=true;c.parked=false;c.road=null;P1.car=c;P1.g.visible=false;if(!mine){G.stats.cars++;
   if(!c.qStolen){c.qStolen=true;if(typeof qEv==='function')qEv('stolenCar')}crime(c.policeParked?55:22,c.policeParked);ejectDriver(c);toast(c.policeParked?'سرقت سيارة شرطة من أمام المركز!':'سرقت سيارة! حرّك العصا للقيادة','gold')}else toast('ركبت سيارتك — الوقود '+Math.round(c.fuel)+'% والحالة '+Math.round(c.hp/carMaxHp(c.type)*100)+'%','good');beep(300,.2,'square',.06,600)}
 function leaveCar(){const c=P1.car;if(!c)return;saveCarState(c);P1.car=null;c.v=0;c.own=false;c.parked=true;P1.g.visible=true;P1.x=c.x-Math.sin(c.a)*2.8;P1.z=c.z+Math.cos(c.a)*2.8;pushOut(P1,.9)}
 function sellCar(){const c=P1.car;if(!c)return;G.money+=c.fare;toast('بعت السيارة +'+fmt(c.fare),'gold');beep(660,.1,'square',.06);beep(990,.15,'square',.06);P1.car=null;P1.g.visible=true;P1.x=HUB.door.x;P1.z=HUB.door.z+4;scene.remove(c.g);CARS.splice(CARS.indexOf(c),1);setTimeout(carSpawnNear,5000)}
@@ -6344,7 +6366,7 @@ function updateFoot(dt){
   if(P1.busy){const b=P1.busy;if(b.type==='pick'||b.type==='sleep'){animPerson(g,G.t,0);return}
     b.t+=dt;setProg(b.t/b.dur);animPerson(g,G.t*.5,0);
     if(b.type==='hack'){if(!TRUCK||d2(P1.x,P1.z,TRUCK.x,TRUCK.z)>7){P1.busy=null;setProg(-1);toast('ابتعدت عن الشاحنة','bad');return}
-      if(b.t>=b.dur){P1.busy=null;setProg(-1);const v=Math.round(rnd(3200,5200)*G.mult);G.money+=v;G.mult=Math.min(3,G.mult+.5);G.multT=70;toast('اخترقت الشاحنة! +'+fmt(v),'gold');beep(440,.1,'square',.06);beep(880,.1,'square',.06);beep(1760,.25,'square',.06);crime(75,true);G.shake=.4;scene.remove(TRUCK.g);TRUCK=null;G.truckT=rnd(80,120);
+      if(b.t>=b.dur){P1.busy=null;setProg(-1);const goldTruck=!!TRUCK.gold;const v=Math.round(rnd(goldTruck?9000:3200,goldTruck?14000:5200)*G.mult);G.money+=v;G.mult=Math.min(3,G.mult+.5);G.multT=70;toast(goldTruck?'🚚 اخترقت شاحنة الذهب! +'+fmt(v):'اخترقت الشاحنة! +'+fmt(v),'gold');if(goldTruck&&typeof updEvGoldDone==='function')updEvGoldDone();beep(440,.1,'square',.06);beep(880,.1,'square',.06);beep(1760,.25,'square',.06);crime(75,true);G.shake=.4;scene.remove(TRUCK.g);TRUCK=null;G.truckT=rnd(80,120);
         if(typeof qEv==='function')qEv('truck')}}
     else if(b.type==='loot'){if(b.t>=b.dur){P1.busy=null;setProg(-1);finishLoot(b.b)}}
     else if(b.type==='pp'){if(b.t>=b.dur)P1.busy=null}
@@ -7838,7 +7860,7 @@ function updateCars(dt){
 const TRK={dir:1};
 function updateTruck(dt){
   G.truckT-=dt;
-  if(!TRUCK&&G.truckT<=0&&!P1.plane){const r=pick(ROADS.filter(q=>q.lo<=-HALF&&q.hi>=HALF));const g=makeCar(0x3b4a3b);g.scale.set(1.4,1.4,1.4);const dir=Math.random()<.5?1:-1;const t0=(r.ax==='x'?P1.x:P1.z)-dir*80;
+  if(!TRUCK&&G.truckT<=0&&!P1.plane){const r=pick(FULLR);const g=makeCar(0x3b4a3b);g.scale.set(1.4,1.4,1.4);const dir=Math.random()<.5?1:-1;const t0=(r.ax==='x'?P1.x:P1.z)-dir*80;
     TRUCK={g,r,t:clamp(t0,-HALF,HALF),dir,x:0,z:0,life:90,done:false};G.truckT=999;toast('شاحنة مصفحة تمر في المدينة! (النقطة الذهبية)','gold');beep(500,.3,'triangle',.06,900)}
   if(TRUCK){TRUCK.t+=TRUCK.dir*6*dt;TRUCK.life-=dt;const r=TRUCK.r;if(r.ax==='x'){TRUCK.x=TRUCK.t;TRUCK.z=r.c+(TRUCK.dir>0?-3:3)}else{TRUCK.z=TRUCK.t;TRUCK.x=r.c+(TRUCK.dir>0?3:-3)}
     const a=r.ax==='x'?(TRUCK.dir>0?0:Math.PI):(TRUCK.dir>0?Math.PI/2:-Math.PI/2);TRUCK.g.position.set(TRUCK.x,0,TRUCK.z);TRUCK.g.rotation.y=-a;
@@ -7919,6 +7941,7 @@ function drawMap(){
   for(const c of COPS){mg.fillStyle=c.chase?'#ff3b3b':'#4a6cff';mg.beginPath();mg.arc(c.x*S,c.z*S,c.chase?3.4:2.2,0,7);mg.fill()}
   REM.forEach(r=>{if(r.pr&&r.pr.in)return;const same=G.gang&&r.pr&&r.pr.gang&&r.pr.gang.id===G.gang.id;mg.fillStyle=same?'#4dffa6':'#29e3ff';mg.beginPath();mg.arc(r.x*S,r.z*S,same?4:3.2,0,7);mg.fill()});
   if(TRUCK){mg.fillStyle='#ffc83d';mg.fillRect(TRUCK.x*S-4,TRUCK.z*S-3,8,6)}
+if(typeof updEvDraw==='function')updEvDraw(mg,S);
   
   if(G.wp){mg.fillStyle='#29e3ff';mg.beginPath();mg.arc(G.wp.x*S,G.wp.z*S,5,0,7);mg.fill()}
   for(const u of AIR_U){mg.fillStyle='#ff3b3b';mg.beginPath();mg.arc(u.x*S,u.z*S,4,0,7);mg.fill()}
@@ -7943,11 +7966,11 @@ function cullFar(dt){/* إخفاء البعيد عن الكاميرا كل نص�
   cullT+=dt;if(cullT<.5)return;cullT=0;
   const cx=camera.position.x,cz=camera.position.z;
   for(const p of PEDS){if(p.homeState==='inside')continue;
-    const far=Math.abs(p.x-cx)+Math.abs(p.z-cz)>300;
+    const far=Math.abs(p.x-cx)+Math.abs(p.z-cz)>240;
     if(p.g.visible===far&&!INT)p.g.visible=!far}
   for(const b of BLD)if(b.hostess&&!b.owned)
-    b.hostess.g.visible=Math.abs(b.hostess.x-cx)+Math.abs(b.hostess.z-cz)<260;
-  for(const r of RINGS)r.g.visible=Math.abs(r.x-cx)+Math.abs(r.z-cz)<320;
+    b.hostess.g.visible=Math.abs(b.hostess.x-cx)+Math.abs(b.hostess.z-cz)<210;
+  for(const r of RINGS)r.g.visible=Math.abs(r.x-cx)+Math.abs(r.z-cz)<260;
 }
 /* ---------- main update ---------- */
 let last=performance.now(),rz=0,fireHeld=false,saveT=0,mapT=0,cullT=0;
@@ -7959,10 +7982,10 @@ function frame(now){
   /* adaptive resolution: protect fps on phones, restore when headroom returns */
   if(rawDt>0&&rawDt<2&&G.state!=='boot'){
     fpsAcc+=rawDt;fpsN++;fpsT+=rawDt;
-    const win=G.state==='promo'?.85:2; /* تكيّف أسرع أثناء الإعلان: جودة عالية بلا تعليق */
+    const win=G.state==='promo'?.85:(MOBILE?1.2:2); /* تكيّف أسرع أثناء الإعلان: جودة عالية بلا تعليق */
     if(fpsT>=win){const avg=fpsAcc/Math.max(1,fpsN);fpsAcc=0;fpsN=0;fpsT=0;
       if(avg>1/15&&dynScale>.45){dynScale=Math.max(.45,dynScale-.28);applyQuality()}
-      else if(avg>1/27&&dynScale>.45){dynScale=Math.max(.45,dynScale-.16);applyQuality()}
+      else if(avg>1/24&&dynScale>.45){dynScale=Math.max(.45,dynScale-.16);applyQuality()}
       else if(avg<1/55&&dynScale<1){dynScale=Math.min(1,dynScale+.16);applyQuality()}}
   }
   /* watchdog: a dialogue/panel/story state without its visible overlay can never freeze play */
@@ -7973,6 +7996,7 @@ function frame(now){
   if(G.state==='story'&&!$('ovStory').classList.contains('on'))G.state='play';
   if(G.state==='promo'&&!$('ovPromo').classList.contains('on'))endPromo();
   const st=G.state;
+  if(typeof updEngineTick==='function')updEngineTick();
   if(st==='final'){
     finalTick(Math.min(.05,rawDt));updateEnv();netTick(dt);
   }else if(st==='story'){
@@ -8005,14 +8029,15 @@ function frame(now){
         updateJob();updateWp();
       }
       if(typeof qTick==='function')qTick(dt);
+      if(typeof updTick==='function')updTick(dt,rawDt);
       updateTracers(dt);updateNeeds(dt);updateZanFX(dt);updateZanDoor();updateBloodFX(dt);updateCutFX(dt);updateDragons(dt);updateHostesses(dt);
       for(const b of BLD){if(b.cool>0){b.cool-=dt;if(b.cool<=0){b.cool=0;setDoorCool(b,0)}}if(b.alarm>0)b.alarm-=dt}
-      if(G.heat>0&&stars()>0&&!INT){G.sirenT-=dt;if(G.sirenT<=0){G.sirenT=.85;beep(Math.floor(G.t/.85)%2?960:700,.38,'triangle',.022)}}
+      if(G.heat>0&&stars()>0&&!INT){G.sirenT-=dt;if(G.sirenT<=0){G.sirenT=1.45;if(typeof updSirenSound==='function')updSirenSound();else beep(720,.34,'triangle',.03,1180)}}
       curAct=nearestAction();setPrompt(curAct?curAct.label:'');
       for(const c of CARS)if(c.mine&&c.g.userData.hero)c.g.userData.hero=1;
       if(INT&&tvMat)tvMat.color.offsetHSL(dt*.05,0,0);
       updateTrafficLights();music(dt);updateHud();
-      mapT+=dt;if(mapT>.055){mapT=0;drawMap()}cullFar(dt);
+      mapT+=dt;if(mapT>(MOBILE?.09:.055)){mapT=0;drawMap()}cullFar(dt);
       saveT+=dt;if(saveT>8){saveT=0;save()}
     }
     updateEnv();updateAirliner(G.t);updateCamera(dt);netTick(dt);
@@ -8039,7 +8064,7 @@ function frame(now){
    never downloads movement/events from every room. Legacy clients that wrote
    players/<uid>/presence are still read, and mirrored to while one is present. */
 const ART_URL='';
-const NET_BUILD='2026-12-30 · دخول الغرف v3 · تحديث 2026-12-31: الوحش ينط أثناء حوار عزام عند النهر + مواجهة أرضية بلا نط + بيت عزام + المهمة 53 · الإعلان مرة واحدة بس';
+const NET_BUILD='2026-12-30 · دخول الغرف v3 · تحديث 2026-12-31: تحديث التحسينات والمكافآت اليومية — تعليم للجديد + أحداث عشوائية + حوارات أكثر + سباقات وسرقة بنك جماعية + أصوات جديدة + أداء أخف · الوحش ينط أثناء حوار عزام ثم مواجهة أرضية + بيت عزام + المهمة 53 · الإعلان مرة واحدة بس';
 let LOBBY=null,ROOM=null,DB=null,USERC=null,myPeer=null,myUid=null,lastPres=0,netT=0,boardT=0,netState='checking',netOn=false,unsubs=[],curSrv=null,SLOTS=Array.from({length:10},()=>({n:0,mx:0,sn:'',names:[]}));
 const firebaseConfig={apiKey:"AIzaSyCyGS-vam4JRIPsqAg3Ypkpxh5t6CBqzJY",authDomain:"sotoallail.firebaseapp.com",databaseURL:"https://sotoallail-default-rtdb.firebaseio.com",projectId:"sotoallail",storageBucket:"sotoallail.firebasestorage.app",messagingSenderId:"244277684141",appId:"1:244277684141:web:e8f6a78a25c4363579e324",measurementId:"G-6280VGZ2G1"};
 let fbApp=null,fbAuth=null,fbDb=null;
@@ -8559,6 +8584,7 @@ async function joinServer(idx,meta){
   }finally{netJoining=false;netJoinText='';paintServers();paintNet()}
 }
 function leaveServer(){
+  if(typeof updNetLeave==='function')updNetLeave();
   for(const u of unsubs){try{u&&u()}catch(_){}}unsubs=[];
   const room=ROOM;ROOM=null;netOn=false;G.online=false;curSrv=null;myPeer=null;
   REM.forEach(r=>dropRemote(r));REM.clear();paintPlayers();paintNetHud();
@@ -8591,6 +8617,7 @@ function goOnline(){
   on('kill',m=>{const d=m.data||{};if(d.to===myPeer&&!m.isMe){const v=clamp(Math.round(+d.loot||0),0,50000);G.money+=v;G.stats.kills++;toast('أسقطت '+String(d.n||'لاعباً').slice(0,14)+' +'+fmt(v),'gold')}else if(!m.isMe)chatLine('☠',String(d.n||'لاعب').slice(0,14)+' سقط','#ff4b4b')});
   on('pay',m=>{const d=m.data||{};if(m.isMe||d.to!==myPeer)return;const v=clamp(Math.round(+d.amt||0),1,500000);G.money+=v;toast(String(d.n||'لاعب').slice(0,14)+' حوّل لك '+fmt(v),'gold');beep(880,.1,'sine',.06);beep(1320,.15,'sine',.06)});
   on('bail',m=>{const d=m.data||{};if(m.isMe||d.to!==myPeer||!G.jail)return;if((+d.amt||0)>=G.jail.bail){jailRelease(String(d.n||'لاعب').slice(0,14)+' دفع كفالتك '+fmt(G.jail.bail))}});
+  if(typeof updNetHandlers==='function')updNetHandlers(on);
   toast('دخلت الغرفة: '+(curSrv?curSrv.name:''),'good');paintNetHud();
   if(ROOM.refresh)ROOM.refresh().catch(e=>console.warn('Presence refresh:',netCode(e)));
 }
@@ -11175,8 +11202,6 @@ $('mnGang').addEventListener('click',()=>{$('ovMenu').classList.remove('on');gan
 $('mnMap').addEventListener('click',openMap);
 $('mnSet').addEventListener('click',()=>{$('ovMenu').classList.remove('on');G.state='menuopen';setFrom='menu';paintSettings();showOv('ovSettings')});
 $('mnPvp').addEventListener('click',()=>{G.pvp=!G.pvp;$('mnPvp').textContent='القتال بين اللاعبين: '+(G.pvp?'يعمل':'متوقف');if(G.pvp)toast('القتال يعمل: يستطيع من هو مثلك إصابتك','bad')});
-$('mnInvite').addEventListener('click',()=>{let ok=false;try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(ART_URL).then(()=>toast('تم نسخ الرابط','good')).catch(()=>{});ok=true}}catch(_){}
-  if(!ok){const r=document.createRange();r.selectNodeContents($('mnLink'));const s=getSelection();s.removeAllRanges();s.addRange(r)}});
 $('mnMain').addEventListener('click',()=>toMain());
 document.querySelectorAll('#nowTime .chip').forEach(c=>c.addEventListener('click',()=>{if(G.online){toast('الوقت مشترك في الأونلاين: ناموا جميعاً ليأتي الصباح','bad');return}G.hour=+c.dataset.h;toast('تغير الوقت','good')}));
 let setFrom='main';
@@ -11272,6 +11297,7 @@ function resetData(){
   Object.assign(G,{money:0,bank:0,safe:0,houses:[],myCars:[],boat:0,day:1,hour:CFG.startHour,home:0,homeId:null,guns:{pistol:0,smg:0},ammo:{pistol:0,smg:0},mag:{pistol:0,smg:0},wep:'fist',armor:0,smokes:1,owned:[0],job:null,jail:null,created:false,goalHit:false,food:90,drink:90,stats:{heists:0,cars:0,best:0,kills:0},up:{speed:0,lock:0,stealth:0,jam:0,car:0},look:{g:0,skin:1,outfit:0,hs:1,hc:0,gl:0,bd:0},
     zanryuto:false,zanIntroSeen:false,zanCineSeen:false,zanGift:false,zanGiftRevoked:true,jewelry:[],safeCodes:{},gang:null,heat:0,hp:100});
   try{localStorage.removeItem(SKEY)}catch(_){}
+  if(typeof updReset==='function')updReset();
   if(typeof qReset==='function')qReset();if(typeof finalReset==='function')finalReset();
   BLD.forEach(b=>{b.owned=false;b.offer=null;b.haggle=0;if(b.mark){scene.remove(b.mark);b.mark=null}if(b.name.startsWith('بيتك:'))b.name=b.name.slice(6)});syncHostesses();HAS_SAVE=false;
 }
@@ -11296,6 +11322,7 @@ function startGame(online){
     if(_fs&&_fs.stage&&_fs.stage!=='done'){save();setTimeout(()=>{if(G.state==='play')finalStart(_fs.stage,_fs)},650)}
   }
   if(G._giftRevokedNow){G._giftRevokedNow=false;setTimeout(()=>toast('رجّعنا الفلوس صفراً مثل ما طلبت — انتهت هدية المشهد','gold'),900)}save();
+  if(typeof updOnStart==='function')updOnStart(online);
 }
 function toMain(){
   save();closeMenu();closePanel();closeTalk();closeMap();if(G.state==='story')endZanStory();if(typeof finalActive==='function'&&finalActive())finalSuspend();if(PK.on)pickClose();
@@ -11307,6 +11334,427 @@ function toMain(){
 function paintStart(){$('btnContinue').querySelector('span').textContent=HAS_SAVE?'تابع اللعب':'العب';$('nick').value=G.name&&G.name!=='لص'?G.name:'';$('noteNet').textContent='تقدمك وأموالك وأغراضك تُحفظ تلقائياً في متصفحك، وتجدها كما هي عند عودتك.'}
 addEventListener('pagehide',()=>{if(G.state!=='boot'&&G.state!=='menu'&&G.state!=='promo')save()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&G.state!=='boot'&&G.state!=='promo')save()});
+
+
+/* ===== تحديث التحسينات 2026-12-31: تعليم الجديد + مكافآت يومية + أحداث عشوائية
+   + حوارات أكثر + سباقات وسرقة بنك جماعية + أصوات جديدة + أداء أخف ===== */
+if(MOBILE)dynScale=Math.min(dynScale,.85); /* بداية أخف على الجوالات، وترجع الجودة تلقائياً إذا الجهاز قوي */
+const updSndStats={sword:0,engine:0,siren:0};
+function updNoise(dur,freq,type,vol,slideTo){if(muted)return;ensureAudio();if(!audio)return;
+  try{const t=audio.currentTime,len=Math.max(1,Math.floor(audio.sampleRate*dur)),
+    buf=audio.createBuffer(1,len,audio.sampleRate),d=buf.getChannelData(0);
+    for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len);
+    const src=audio.createBufferSource();src.buffer=buf;
+    const f=audio.createBiquadFilter();f.type=type||'bandpass';f.Q.value=1.1;
+    f.frequency.setValueAtTime(freq,t);
+    if(slideTo)f.frequency.exponentialRampToValueAtTime(Math.max(40,slideTo),t+dur);
+    const g=audio.createGain();g.gain.setValueAtTime(vol*CFG.vol,t);
+    g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+    src.connect(f);f.connect(g);g.connect(audio.destination);src.start(t)}catch(_){}}
+function updSwordSound(combo){if(muted)return;updSndStats.sword++;
+  updNoise(combo===2?.5:.32,combo===2?2600:3400,'bandpass',.5,420); /* صفير النصل الذهبي */
+  beep(combo===2?1560:1900,.28,'sine',.05,520);
+  if(combo===2)setTimeout(()=>beep(196,.5,'sawtooth',.07,65),90)} /* زئير التنين في الضربة الثالثة */
+function updSirenSound(){if(muted)return;updSndStats.siren++;
+  beep(720,.34,'triangle',.045,1180);setTimeout(()=>beep(1180,.34,'triangle',.045,720),340)}
+let updEng=null;
+function updEngineTick(){
+  const c=P1.car,hero=c&&c.type==='htanx';
+  if(!hero||muted||G.state!=='play'){
+    if(updEng){const e=updEng;updEng=null;
+      try{e.g.gain.setTargetAtTime(0,audio.currentTime,.08);
+        setTimeout(()=>{try{e.o.stop();e.o2.stop()}catch(_){}},350)}catch(_){}}
+    return}
+  ensureAudio();if(!audio)return;
+  if(!updEng){try{
+    const o=audio.createOscillator(),o2=audio.createOscillator(),
+      g=audio.createGain(),f=audio.createBiquadFilter();
+    o.type='sawtooth';o2.type='square';f.type='lowpass';f.frequency.value=900;g.gain.value=0;
+    o.connect(f);o2.connect(f);f.connect(g);g.connect(audio.destination);o.start();o2.start();
+    updEng={o,o2,g,f};updSndStats.engine++}catch(_){return}}
+  const rpm=55+Math.abs(c.v)*9+(movY()>0?26:0),t=audio.currentTime;
+  updEng.o.frequency.setTargetAtTime(rpm,t,.06);
+  updEng.o2.frequency.setTargetAtTime(rpm*1.5+3,t,.06);
+  updEng.f.frequency.setTargetAtTime(500+Math.abs(c.v)*70,t,.1);
+  updEng.g.gain.setTargetAtTime((.028+Math.abs(c.v)*.0022)*CFG.vol,t,.09)}
+/* أداء: قياس إطارات فعلي وتخفيف إضافي (ظلال) عند الهبوط المستمر دون لمس إعداد الجودة */
+const updPerf={fps:60,lowT:0,shadowOff:false};
+function updPerfTick(rawDt){if(!rawDt||rawDt>1)return;
+  updPerf.fps=updPerf.fps*.92+(1/rawDt)*.08;
+  if(G.state!=='play')return;
+  if(updPerf.fps<24){updPerf.lowT+=rawDt;
+    if(updPerf.lowT>4&&!updPerf.shadowOff){updPerf.shadowOff=true;
+      renderer.shadowMap.enabled=false;sunL.castShadow=false;
+      scene.traverse(o=>{if(o.material)o.material.needsUpdate=true});
+      toast('خفّفنا الظلال تلقائياً عشان اللعبة ما تعلّق على جهازك','good')}}
+  else updPerf.lowT=Math.max(0,updPerf.lowT-rawDt);
+  if(updPerf.shadowOff&&updPerf.fps>50){updPerf.shadowOff=false;applyQuality()}}
+
+/* ---------- بداية تعليمية للاعب الجديد ---------- */
+const TUT_KEY='sl_tut_v1_'+QPID;
+let tut={on:false,step:0,t:0,sx:0,sz:0,entered:false};
+const TUT_TXT=[
+ '👋 أهلاً بك في جزيرة هتان! حرّك العصا اليسرى للمشي، واسحب يمين الشاشة لتدوير الكاميرا، وزر «ركض» للجري.',
+ '🏪 اتبع السهم الذهبي إلى أقرب بقالة، وادخل من الباب بزر «تنفيذ».',
+ '🗣️ داخل المحل اقترب من البائع واضغط «تنفيذ» للتحدث والتسوق. وللسطو على المحلات تحتاج سلاحاً من محل الأسلحة!',
+ '🎯 هدفك الكبير: اسرق واجمع المال، اشترِ بيتاً وسيارة، واجمع 3,500,000$ عشان سيف زانريوتو الأسطوري في معبده جنوب شرق الجزيرة.',
+ '🚨 إذا طاردتك الشرطة وطلعت النجوم فوق: اهرب واختفِ عن أنظارهم حتى تنخفض، أو استخدم قنبلة دخان من زر «دخان».',
+ '📜 افتح «📜 التقدم» لمهامك الـ53 وإنجازاتك، والخريطة لمعرفة الأماكن، والقائمة للمكافأة اليومية. بالتوفيق يا بطل!'];
+const TUT_MAX=[30,75,50,16,22,10];
+function tutHasProgress(){return G.money+G.bank+G.safe>0||G.houses.length>0||G.myCars.length>0||
+  G.zanryuto||G.stats.heists>0||G.stats.cars>0||Object.keys(QP.done||{}).length>0}
+function tutMaybeStart(){try{if(localStorage.getItem(TUT_KEY))return}catch(_){}
+  if(tutHasProgress()){try{localStorage.setItem(TUT_KEY,'done')}catch(_){}return}
+  tutStart()}
+function tutStart(){tut={on:true,step:0,t:0,sx:P1.x,sz:P1.z,entered:false};tutPaint();
+  toast('🎓 بداية تعليمية سريعة — تقدر تتخطاها من زر «تخطي»','gold')}
+function tutTarget(){if(tut.step===1){const b=nearestOf('shop',P1.x,P1.z)||nearestOf('market',P1.x,P1.z);
+    return b?{x:b.door.x,z:b.door.z+b.face*3}:null}
+  if(tut.step===3){const b=BLD.find(q=>q.k==='swordshop');return b?{x:b.door.x,z:b.door.z-6}:null}
+  return null}
+function tutPaint(){const box=$('tutBox');if(!box)return;
+  box.classList.toggle('on',tut.on);
+  if(!tut.on)return;
+  $('tutTxt').textContent=TUT_TXT[tut.step];
+  $('tutStep').textContent=(tut.step+1)+' / '+TUT_TXT.length;
+  $('tutArrow').style.display=tutTarget()?'inline-block':'none'}
+function tutFinish(skipped){tut.on=false;tutPaint();
+  try{localStorage.setItem(TUT_KEY,skipped?'skipped':'done')}catch(_){}
+  if(!skipped)toast('🎓 خلّصت التعليم! جزيرة هتان كلها لك الحين','good')}
+function tutNext(){tut.step++;tut.t=0;tut.sx=P1.x;tut.sz=P1.z;
+  if(tut.step>=TUT_TXT.length){tutFinish(false);return}
+  tutPaint();beep(880,.09,'sine',.05)}
+function tutTick(dt){if(!tut.on)return;
+  const box=$('tutBox');
+  if(box)box.classList.toggle('on',G.state==='play'||G.state==='talk'||G.state==='panel'||G.state==='shop');
+  if(G.state!=='play'&&G.state!=='talk'&&G.state!=='panel'&&G.state!=='shop')return;
+  tut.t+=dt;
+  const tg=tutTarget();
+  if(tg){const dx=tg.x-P1.x,dz=tg.z-P1.z;
+    const fx=Math.sin(P1.yaw),fz=Math.cos(P1.yaw),rx=-fz,rz=fx;
+    const ang=Math.atan2(dx*rx+dz*rz,dx*fx+dz*fz);
+    $('tutArrow').style.transform='rotate('+ang.toFixed(2)+'rad)'}
+  if(INT)tut.entered=true;
+  let done=tut.t>=TUT_MAX[tut.step];
+  if(tut.step===0&&d2(P1.x,P1.z,tut.sx,tut.sz)>6)done=true;
+  if(tut.step===1&&INT)done=true;
+  if(tut.step===2&&(G.state==='talk'||G.state==='panel'||G.state==='shop'||(tut.entered&&!INT&&tut.t>4)))done=true;
+  if(tut.step===4&&stars()===0&&tut.t>6&&G.heat<1)done=true;
+  if(done)tutNext()}
+$('tutSkip').addEventListener('click',()=>{ensureAudio();tutFinish(true);
+  toast('تخطيت التعليم — تقدر تعيده من القائمة متى ما بغيت','')});
+
+/* ---------- مكافآت يومية 7 أيام ---------- */
+const DAILY_KEY='sl_daily_v1_'+QPID;
+const DAILY_REW=[5000,10000,20000,35000,50000,75000,150000];
+const DAILY_EXTRA=['','', '+ ذخيرة','', '+ إصلاح مجاني','', '+ لقب «الوفي»'];
+let dailyFrom='play',updDailyShown=false,tutPending=false;
+function dailyDayStr(d){d=d||new Date();
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function dailyLoad(){try{return JSON.parse(localStorage.getItem(DAILY_KEY)||'null')||{streak:0,last:''}}
+  catch(_){return{streak:0,last:''}}}
+function dailyState(now){now=now||new Date();const s=dailyLoad(),today=dailyDayStr(now),
+  y=dailyDayStr(new Date(now.getTime()-86400000));
+  if(s.last===today)return{streak:s.streak||0,claimedToday:true,next:((s.streak-1)%7)+1};
+  const streak=s.last===y?(s.streak||0):0; /* الغياب يوم يعيد السلسلة لليوم الأول */
+  return{streak,claimedToday:false,next:(streak%7)+1}}
+function dailyClaim(){const st=dailyState();
+  if(st.claimedToday){toast('استلمت مكافأة اليوم خلاص — عد غداً لمكافأة أكبر','');dailyPaint();return false}
+  const day=st.next,amt=DAILY_REW[day-1],s=dailyLoad(),
+    y=dailyDayStr(new Date(Date.now()-86400000));
+  s.streak=(s.last===y?(s.streak||0):0)+1;s.last=dailyDayStr();s.total=(s.total||0)+amt;
+  try{localStorage.setItem(DAILY_KEY,JSON.stringify(s))}catch(_){}
+  G.money+=amt;let extra='';
+  if(day===3){G.ammo.pistol+=60;G.ammo.smg+=90;extra=' + ذخيرة (60 مسدس و90 رشاش)'}
+  if(day===5){let fixed=0;
+    for(const c of CARS)if(c.mine||c===P1.car){c.hp=carMaxHp(c.type);c.fuel=100;saveCarState(c);fixed++}
+    G.myCars.forEach(m=>{m.hp=carMaxHp(m.type);m.fuel=100});
+    extra=fixed?' + إصلاح وتعبئة سياراتك مجاناً':' + إصلاح مجاني جاهز لسياراتك'}
+  if(day===7){if(!QP.titles.includes('الوفي'))QP.titles.push('الوفي');
+    if(!QP.title||QP.title==='الوفي')QP.title='الوفي';qSave();extra=' + لقب «الوفي» 👑'}
+  save();dailyPaint();
+  toast('🎁 مكافأة اليوم '+day+': +'+fmt(amt)+extra,'gold');
+  beep(880,.12,'sine',.06);setTimeout(()=>beep(1320,.2,'sine',.06),130);
+  return true}
+function dailyPaint(){const st=dailyState(),grid=$('dailyGrid');if(!grid)return;
+  grid.textContent='';
+  for(let i=1;i<=7;i++){const d=document.createElement('div');
+    d.className='dayCell'+(i===st.next&&!st.claimedToday?' today':'')+
+      ((st.claimedToday&&i<=st.next)||(!st.claimedToday&&i<st.next)?' done':'');
+    const b=document.createElement('b');b.textContent='اليوم '+i;
+    const s1=document.createElement('span');s1.textContent=fmt(DAILY_REW[i-1]);
+    const s2=document.createElement('span');s2.textContent=DAILY_EXTRA[i-1]||' ';
+    d.appendChild(b);d.appendChild(s1);d.appendChild(s2);grid.appendChild(d)}
+  $('dailySub').textContent=st.claimedToday
+    ?'استلمت مكافأة اليوم ('+st.streak+' يوم متتالٍ). عد غداً لليوم '+((st.streak%7)+1)+'!'
+    :'سلسلتك: '+st.streak+' يوم متتالٍ. مكافأة اليوم '+st.next+' جاهزة — وإذا غبت يوم ترجع لليوم الأول.';
+  const btn=$('dailyClaim');btn.disabled=st.claimedToday;
+  btn.textContent=st.claimedToday?'استلمت اليوم ✓':'🎁 استلم '+fmt(DAILY_REW[st.next-1])}
+function dailyOpen(from){dailyFrom=from||'play';dailyPaint();
+  $('ovMenu').classList.remove('on');$('ovDaily').classList.add('on');
+  if(G.state==='play'||G.state==='menuopen')G.state='menuopen'}
+function dailyClose(){$('ovDaily').classList.remove('on');
+  if(dailyFrom==='menu'){$('ovMenu').classList.add('on');G.state='menuopen'}
+  else{if(G.state==='menuopen')G.state='play';
+    if(tutPending){tutPending=false;tutStart()}else tutMaybeStart()}}
+function dailyMaybeShow(){if(updDailyShown)return false;
+  if(dailyState().claimedToday)return false;
+  updDailyShown=true;dailyOpen('play');return true}
+$('dailyClaim').addEventListener('click',()=>{ensureAudio();dailyClaim()});
+$('dailyClose').addEventListener('click',dailyClose);
+$('mnDaily').addEventListener('click',()=>dailyOpen('menu'));
+$('mnTut').addEventListener('click',()=>{closeMenu();tutStart()});
+
+/* ---------- حوارات أكثر: عزام وأفنان وأصحاب المحلات ---------- */
+CHAT.push('سمعت عن شاحنة ذهب تمر أحياناً؟ النقطة الذهبية على الخريطة تدلّك عليها.',
+ 'يقولون كنز يظهر فجأة في المدينة، من يلقاه أول ياخذه.',
+ 'الشرطة صارت أسرع هالأيام، انتبه لنجومك.',
+ 'إذا دخلت كل يوم تاخذ مكافأة أكبر من اللي قبلها، سمعت؟',
+ 'حارس معبد زانريوتو يحكي قصص عن عزام ما تنسمع بمكان ثاني.');
+const UPD_SHOP_LINES={
+ market:['منتجات HtanX وصلت طازجة اليوم، والأسعار مثل ما هي.','الزبائن يسألون عنك! يقولون لص الليل مرّ من هنا.'],
+ shop:['البقالة صغيرة بس قلبها كبير، تفضل.','إذا احتجت شيء بالليل أنا موجود، لا تخجل.'],
+ gun:['الذخيرة عندي أرخص من المنافسين، جرّب بنفسك.','نصيحة: لا ترفع سلاحك إلا وأنت ناوي تهرب بعدها.'],
+ jewel:['المجوهرات هنا أصلية، وكل قطعة لها قصة.','انتبه، الكاميرات شغالة والشرطة قريبة من هنا.'],
+ goldshop:['الذهب اليوم سعره طالع، من يشتري يربح.','عزام نفسه كان يمر على محلات الذهب قبل 200 سنة، يقولون.'],
+ clothes:['عندنا ملابس تخفيك عن الشرطة، جرّبها.','الأناقة مهمة حتى للصوص، صدقني.'],
+ dealer:['هتان إكس الحمراء الذهبية تنتظر من يستاهلها بمليوني دولار.','السيارات العادية عندنا من 700 إلى 1000، وكلها سريعة.'],
+ fuel:['عبّي واصلح وارجع للطريق، هذا شعارنا.','إذا نفد وقودك بالليل لا تلوم إلا نفسك!'],
+ bank:['بنك HtanX يرحب بك، أموالك عندنا بأمان... غالباً.','الخزنة خلف البوابة الحديدية، ولا أحد يدخلها إلا الموظفين.'],
+ garage:['سيارتك بأيدٍ أمينة، نصلحها وترجع جديدة.','الاصطدامات المتكررة تخرب المحرك، هدّي سرعتك شوي.'],
+ boat:['البحر هادي اليوم، مناسب لرحلة كنوز.','سمعت عن كنوز البحر؟ الغوص يحتاج نفس طويل.'],
+ air:['الطائرات جاهزة، والرادار يرصد المسروقة منها.','من فوق تشوف جزيرة هتان كلها، منظر ما ينتسى.'],
+ parking:['سياراتك محفوظة عندنا، استدعها متى ما بغيت.','الموقف مراقب، لا أحد يلمس سيارتك.'],
+ barber:['قصة جديدة تغيّر شكلك قدام الشرطة واللاعبين.','اجلس، عندي قصص عن المدينة تسليك.'],
+ salon:['صبغة جديدة؟ الشرطة ما راح تعرفك.','الألوان عندنا من كل نوع، اختر ذوقك.'],
+ hub:['المخبأ بيتك الثاني، بيع مجوهراتك وطوّر أدواتك هنا.','كل لص عظيم بدأ من مخبأ صغير.']};
+function updTalkExtra(b,npc,add){
+  const k=b.k;
+  if(k==='swordshop'){
+    add('حدّثني عن عزام الشاب',()=>setTalkText('عزام ما وُلد أسطورة. كان شاباً يحمي قريته بسيف عادي، حتى ليلة العاصفة الكبيرة سنة 1784، يوم وقف وحده قدام الوحش. من يومها صار اسمه يُهمس همساً، وسيفه زانريوتو صار حكاية تُروى.'));
+    add('وش سرّ نقوش التنين على النصل؟',()=>setTalkText('النقوش مو زينة. يقول الحدادون القدامى إن التنين المنقوش يستيقظ بيد من يستحق السيف: ثلاث ضربات متتالية والثالثة موجة تنين تصل مئة متر وتقسم السيارات والطائرات. جرّبها بنفسك إذا صار السيف لك.'));
+    add('هل رجع عزام بعد ليلة الوحش؟',()=>setTalkText('هذا السؤال ما له جواب عندي... بعضهم يقول إنه اختفى مع البوابة البنفسجية، وبعضهم يقول إن بيته القديم وقبره يخفيان الحقيقة. من يختم المهام كلها ويعبر البوابة يعرف بنفسه.'));
+  }
+  if(k==='police'&&npc.name==='أفنان'){
+    add('يا أفنان، كيف أخفف نجوم المطلوب؟',()=>setTalkText('اسمع مني يا بطل: إذا اختفيت عن أنظارنا تنخفض النجوم شوي شوي، وقنبلة الدخان تخفيك سبع ثوانٍ. بس لا تظن إني أنسى وجهك... أنا أفنان، وأعرف كل لصوص الجزيرة.'));
+    add('وش رأيك في لص الليل؟',()=>setTalkText('رأيي؟ إنه أذكى لص مرّ على جزيرة هتان، وأكثر واحد يدوّخني. بس بيني وبينك... المدينة صارت أمتع من يوم جاء. لا تقول لأحد إني قلت كذا!'));
+    add('إذا دفعت غرامتي تخليني؟',()=>setTalkText('ادفع الغرامة من مكتبنا وتصير صفحتك نظيفة عندنا. وإذا انسجنت، أنا بنفسي أجي أفتح لك باب الزنزانة عند الكفالة أو انتهاء المدة. نظامنا واضح يا بطل.'));
+  }
+  const lines=UPD_SHOP_LINES[k];
+  if(lines){
+    add('وش أخبار السوق اليوم؟',()=>setTalkText(pick(lines)));
+    add('عندك نصيحة للص جديد؟',()=>setTalkText(pick([
+      'ابدأ صغير: انشل جيوب المارة واسرق سيارة، وبعدها كبّر عملياتك.',
+      'أودع فلوسك في البنك أو خزنة بيتك، عشان ما تخسرها إذا قبضوا عليك.',
+      'ادخل كل يوم وخذلك المكافأة اليومية، تكبر يوم بعد يوم لين 150,000$.',
+      'انتبه للأحداث العشوائية: شاحنة ذهب وكنز مفاجئ ومطاردات، كلها فلوس.',
+      'المهام الـ53 هي طريقك للثراء، افتح «📜 التقدم» واتبعها وحدة وحدة.'])));
+  }
+}
+
+/* ---------- أحداث عشوائية ---------- */
+const updEv={t:rnd(45,80),active:null,last:''};
+function updEvStart(kind){
+  if(updEv.active||G.state!=='play'||INT)return false;
+  if(!kind)kind=pick(['gold','treasure','chase'].filter(x=>x!==updEv.last));
+  updEv.last=kind;
+  if(kind==='gold'){
+    if(TRUCK)kind='treasure';
+    else{const r=pick(FULLR);
+      const g=makeCar(0xd8a820);g.scale.set(1.4,1.4,1.4);
+      const lab=nameSprite('🚚 شاحنة ذهب','#ffd76a');lab.position.y=3.6;g.add(lab);
+      const dir=Math.random()<.5?1:-1,t0=(r.ax==='x'?P1.x:P1.z)-dir*80;
+      TRUCK={g,r,t:clamp(t0,-HALF,HALF),dir,x:0,z:0,life:100,done:false,gold:true};
+      G.truckT=999;updEv.active={kind:'gold',t:100};
+      toast('🚚 حدث عشوائي: شاحنة ذهب تمر في المدينة! اخترقها عند النقطة الذهبية','gold');
+      beep(500,.3,'triangle',.06,900);setTimeout(()=>beep(1000,.3,'triangle',.06,1400),180);
+      return true}}
+  if(kind==='treasure'){
+    const p=roadPoint(P1.x,P1.z,55,150),o={x:p.x,z:p.z};pushOut(o,2,true);
+    const g=new THREE.Group();
+    const base=box(1.9,.95,1.25,0x5a3a1e);base.position.y=.48;g.add(base);
+    const lid=box(2,.35,1.35,0xe8b23a);lid.position.y=1.12;g.add(lid);
+    const gem=box(.45,.45,.45,0xffd76a);gem.position.y=1.65;gem.rotation.y=.7;g.add(gem);
+    const lab=nameSprite('💎 كنز مفاجئ','#ffd76a');lab.position.y=3.4;g.add(lab);
+    g.position.set(o.x,0,o.z);scene.add(g);
+    updEv.active={kind:'treasure',x:o.x,z:o.z,t:150,g,gem};
+    setWp(o.x,o.z,'كنز مفاجئ 💎');
+    toast('💎 حدث عشوائي: كنز مفاجئ ظهر في المدينة! اتبع السهم قبل ما يختفي','gold');
+    beep(880,.2,'sine',.06);setTimeout(()=>beep(1320,.3,'sine',.06),160);
+    return true}
+  if(kind==='chase'){
+    G.heat=Math.max(G.heat,45);
+    spawnCop('car');spawnCop('car');
+    updEv.active={kind:'chase',t:0};
+    toast('🚨 حدث عشوائي: مطاردة مفاجئة! اهرب من الشرطة حتى تنخفض النجوم وتاخذ '+fmt(8000),'bad');
+    updSirenSound();G.shake=Math.max(G.shake,.3);
+    return true}
+  return false}
+function updEvClear(clearWpToo){const a=updEv.active;if(!a)return;
+  if(a.g)scene.remove(a.g);
+  if(clearWpToo&&G.wp&&(G.wp.name.includes('كنز')||G.wp.name.includes('شاحنة')))clearWp();
+  updEv.active=null}
+function updEvGoldDone(){if(updEv.active&&updEv.active.kind==='gold')updEvClear(true)}
+function updEvBust(){if(updEv.active&&updEv.active.kind==='chase'){
+  updEv.active=null;toast('انتهت المطاردة المفاجئة بدون مكافأة','bad')}}
+function updEvAction(){const a=updEv.active;
+  if(a&&a.kind==='treasure'&&!INT&&!P1.car&&d2(P1.x,P1.z,a.x,a.z)<3.4)
+    return{label:'افتح الكنز المفاجئ 💎',fn:()=>{
+      P1.busy={type:'quest',t:0,dur:2.2,fn:()=>{
+        const v=Math.round(rnd(6000,12000)*G.mult);G.money+=v;
+        goldBurst(a.x,1.6,a.z,36);
+        toast('💎 فتحت الكنز المفاجئ! +'+fmt(v),'gold');
+        beep(880,.12,'sine',.06);setTimeout(()=>beep(1320,.22,'sine',.06),140);
+        updEvClear(true);save()}};
+      toast('تفتح صندوق الكنز...','')}};
+  return null}
+function updEvDraw(mg,S){const a=updEv.active;if(!a)return;
+  mg.fillStyle='#ffd76a';mg.strokeStyle='#5a3d00';mg.lineWidth=2;
+  const pulse=5+Math.sin(G.t*6)*1.6;
+  if(a.kind==='treasure'){mg.beginPath();mg.arc(a.x*S,a.z*S,pulse,0,7);mg.fill();mg.stroke()}
+  if(a.kind==='gold'&&TRUCK){mg.beginPath();mg.arc(TRUCK.x*S,TRUCK.z*S,pulse,0,7);mg.fill();mg.stroke()}}
+function updEvTick(dt){
+  if(G.state!=='play'||INT||(typeof finalActive==='function'&&finalActive()))return;
+  if(!updEv.active){updEv.t-=dt;
+    if(updEv.t<=0){updEvStart();updEv.t=rnd(100,170)}return}
+  const a=updEv.active;
+  if(a.kind==='gold'){
+    if(!TRUCK){toast('فاتتك شاحنة الذهب هالمرة...','bad');updEvClear(true);return}
+    if(G.wp&&G.wp.name.includes('شاحنة')){G.wp.x=TRUCK.x;G.wp.z=TRUCK.z;
+      if(wpBeam)wpBeam.position.set(TRUCK.x,130,TRUCK.z)}
+    else if(!G.wp)setWp(TRUCK.x,TRUCK.z,'شاحنة ذهب 🚚')}
+  else if(a.kind==='treasure'){
+    a.t-=dt;a.g.rotation.y+=dt*.8;
+    if(a.gem)a.gem.position.y=1.65+Math.sin(G.t*3)*.14;
+    if(a.t<=0){toast('اختفى الكنز المفاجئ...','bad');updEvClear(true)}}
+  else if(a.kind==='chase'){
+    a.t+=dt;
+    if(stars()===0&&a.t>3){G.money+=8000;
+      toast('🏆 نجوت من المطاردة المفاجئة! مكافأة +'+fmt(8000),'gold');
+      beep(880,.12,'sine',.06);setTimeout(()=>beep(1320,.22,'sine',.06),140);
+      updEv.active=null;save()}}}
+
+/* ---------- أونلاين: سباقات جماعية وسرقة بنك جماعية ---------- */
+let updRace=null,updHeist=null;
+function updOnlineReady(what){
+  if(!netOn||!ROOM){toast(what+' تحتاج الدخول في غرفة أونلاين أولاً','bad');return false}
+  if(REM.size<1){toast(what+' تحتاج لاعباً آخر معك في الغرفة على الأقل','bad');return false}
+  return true}
+const UPD_RACE_PTS=[[70,70],[210,70],[210,-140],[0,-140],[-210,-140],[-210,140],[0,210]];
+function updRaceBegin(id,pts,participants,hostName){
+  if(updRace||(typeof QW!=='undefined'&&QW.race))return;
+  const ring=new THREE.Mesh(new THREE.TorusGeometry(5,.5,8,24),
+    new THREE.MeshBasicMaterial({color:0xffd76a}));
+  ring.position.set(pts[0][0],3,pts[0][1]);scene.add(ring);
+  updRace={id,pts,i:0,t:0,ring,participants:Math.max(2,participants||2),winner:'',done:false};
+  setWp(pts[0][0],pts[0][1],'نقطة تفتيش السباق الجماعي 1/'+pts.length);
+  toast('🏁 سباق جماعي بدأ'+(hostName?' بدعوة من '+hostName:'')+'! الفائز ياخذ '+
+    fmt(10000*updRace.participants)+' — مرّ بنقاط التفتيش الذهبية بسيارتك','gold');
+  beep(880,.2,'square',.07)}
+function updRaceStart(){
+  if(!updOnlineReady('السباقات الجماعية'))return;
+  if(updRace){toast('السباق الجماعي جارٍ! اتبع نقاط التفتيش','');return}
+  if(!P1.car){toast('اركب سيارتك أولاً ثم ابدأ السباق الجماعي من القائمة','bad');return}
+  const id=Date.now().toString(36)+Math.floor(Math.random()*1e6).toString(36);
+  const participants=REM.size+1;
+  ROOM.emit('updRaceStart',{id,n:G.name,pts:UPD_RACE_PTS,participants}).catch(()=>{});
+  updRaceBegin(id,UPD_RACE_PTS,participants,'')}
+function updRaceCleanup(){if(!updRace)return;scene.remove(updRace.ring);
+  updRace=null;qHud('');clearWp()}
+function updRaceTick(dt){const r=updRace;if(!r)return;r.t+=dt;
+  r.ring.rotation.y+=dt*1.6;
+  qHud('🏁 سباق جماعي: نقطة '+(r.i+1)+'/'+r.pts.length+' — الوقت '+r.t.toFixed(1)+' ث'+
+    (r.winner?' — فاز '+r.winner:''));
+  if(r.t>300){toast('انتهى وقت السباق الجماعي','bad');updRaceCleanup();return}
+  if(!P1.car)return;
+  const p=r.pts[r.i];
+  if(d2(P1.x,P1.z,p[0],p[1])<13){r.i++;beep(990,.12,'square',.06);
+    if(r.i>=r.pts.length){
+      ROOM&&ROOM.emit('updRaceFinish',{id:r.id,n:G.name,t:+r.t.toFixed(1)}).catch(()=>{});
+      if(!r.winner){const prize=10000*r.participants;G.money+=prize;
+        toast('🏆 فزت بالسباق الجماعي في '+r.t.toFixed(1)+' ثانية! +'+fmt(prize),'gold');
+        goldBurst(P1.x,2,P1.z,36)}
+      else{G.money+=3000;
+        toast('أنهيت السباق الجماعي بعد '+r.winner+' — مكافأة مشاركة +'+fmt(3000),'gold')}
+      updRaceCleanup();save();return}
+    const n=r.pts[r.i];r.ring.position.set(n[0],3,n[1]);
+    setWp(n[0],n[1],'نقطة تفتيش السباق الجماعي '+(r.i+1)+'/'+r.pts.length)}}
+function updHeistBegin(id,bankId,hostName){
+  const bank=BLD[bankId|0];if(!bank||bank.k!=='bank'||updHeist)return;
+  updHeist={id,bank,t:180,phase:'gather',hold:0,done:false};
+  setWp(bank.door.x,bank.door.z+bank.face*3,'سرقة بنك جماعية 🏦');
+  toast('🏦 سرقة بنك جماعية'+(hostName?' بدعوة من '+hostName:'')+
+    '! اجتمعوا داخل '+bank.name+' (لاعبان على الأقل) وابقوا 20 ثانية','gold');
+  beep(660,.15,'square',.06)}
+function updHeistStart(){
+  if(!updOnlineReady('سرقة البنك الجماعية'))return;
+  if(updHeist){toast('سرقة البنك الجماعية جارية! اتبع السهم','');return}
+  let bank=null,bd=1e9;
+  for(const b of BLD)if(b.k==='bank'){const d=d2(P1.x,P1.z,b.door.x,b.door.z);
+    if(d<bd){bd=d;bank=b}}
+  if(!bank)return;
+  const id=Date.now().toString(36)+Math.floor(Math.random()*1e6).toString(36);
+  ROOM.emit('updHeistStart',{id,b:bank.id,n:G.name}).catch(()=>{});
+  updHeistBegin(id,bank.id,'')}
+function updHeistCount(){const h=updHeist;if(!h)return 0;
+  let n=(INT&&INT.b===h.bank)?1:0;
+  REM.forEach(r=>{if(r.pr&&r.pr.in===h.bank.id+1)n++});
+  return n}
+function updHeistTick(dt){const h=updHeist;if(!h)return;
+  const count=updHeistCount();
+  if(h.phase==='gather'){
+    h.t-=dt;
+    qHud('🏦 سرقة جماعية: داخل البنك '+count+'/2 لاعب — باقي '+Math.ceil(h.t)+' ث للاجتماع');
+    if(count>=2){h.phase='rob';h.t=120;
+      toast('🏦 اكتمل الفريق داخل البنك! ابقوا داخلاً حتى تفتح الخزنة...','gold');
+      updSirenSound()}
+    else if(h.t<=0){toast('ما اجتمع الفريق في البنك، أُلغيت السرقة الجماعية','bad');
+      updHeist=null;qHud('');clearWp()}}
+  else{
+    h.t-=dt;
+    if(count>=2)h.hold+=dt;else h.hold=Math.max(0,h.hold-dt*1.5);
+    qHud('🏦 فتح الخزنة: '+Math.min(20,Math.floor(h.hold))+'/20 ث — داخل البنك '+count+' لاعب');
+    if(h.hold>=20&&!h.done){h.done=true;
+      const reward=20000+15000*(count-1);
+      G.money+=reward;G.stats.heists++;G.heat=Math.max(G.heat,60);
+      ROOM&&ROOM.emit('updHeistDone',{id:h.id,n:G.name,count}).catch(()=>{});
+      toast('🏦 نجحت سرقة البنك الجماعية مع '+count+' لاعبين! حصتك +'+fmt(reward)+
+        ' — اهرب من الشرطة!','gold');
+      goldBurst(P1.x,2,P1.z,40);updSirenSound();
+      updHeist=null;qHud('');clearWp();save();return}
+    if(h.t<=0){toast('انتهى وقت السرقة الجماعية، أغلق البنك خزنته','bad');
+      updHeist=null;qHud('');clearWp()}}}
+function updNetHandlers(on){
+  on('updRaceStart',m=>{if(m.isMe)return;const d=m.data||{};
+    if(Array.isArray(d.pts)&&d.pts.length)
+      updRaceBegin(String(d.id||''),d.pts.slice(0,12),+d.participants||2,
+        String(d.n||'لاعب').slice(0,14))});
+  on('updRaceFinish',m=>{if(m.isMe)return;const d=m.data||{};
+    if(updRace&&String(d.id||'')===updRace.id&&!updRace.winner){
+      updRace.winner=String(d.n||'لاعب').slice(0,14);
+      toast('🏁 '+updRace.winner+' فاز بالسباق الجماعي! أكمل أنت لمكافأة المشاركة','bad');
+      chatLine('🏁 سباق',updRace.winner+' فاز بالسباق الجماعي','#ffd76a')}});
+  on('updHeistStart',m=>{if(m.isMe)return;const d=m.data||{};
+    updHeistBegin(String(d.id||''),d.b|0,String(d.n||'لاعب').slice(0,14))});
+  on('updHeistDone',m=>{if(m.isMe)return;const d=m.data||{};
+    if(updHeist&&String(d.id||'')===updHeist.id){
+      toast('🏦 فريقك فتح خزنة البنك! اهربوا من الشرطة','gold');
+      updHeist=null;qHud('');clearWp()}})}
+function updNetLeave(){updRaceCleanup();updHeist=null;qHud('')}
+$('mnRace').addEventListener('click',()=>{closeMenu();updRaceStart()});
+$('mnHeist').addEventListener('click',()=>{closeMenu();updHeistStart()});
+
+/* ---------- ربط التحديث ببداية اللعب وإعادة البدء ---------- */
+function updOnStart(online,tries){
+  setTimeout(()=>{if(G.state!=='play'){if((tries||0)<8)updOnStart(online,(tries||0)+1);return}
+    /* أهلية التعليم تُحسم قبل المكافأة اليومية حتى لا يخفيها مبلغ المكافأة */
+    try{tutPending=!localStorage.getItem(TUT_KEY)&&!tutHasProgress()}catch(_){tutPending=false}
+    if(!dailyMaybeShow()){tutPending=false;tutMaybeStart()}},online?1400:700)}
+function updReset(){try{localStorage.removeItem(TUT_KEY)}catch(_){}
+  tut.on=false;tutPaint();updDailyShown=false}
+function updTick(dt,rawDt){
+  updPerfTick(rawDt||dt);
+  tutTick(dt);updEvTick(dt);updRaceTick(dt);updHeistTick(dt)}
 
 /* ---------- boot ---------- */
 /* صوت جمع/استلام الفلوس وسحب الصراف: مقطع قصير من بداية فيديو يوتيوب
@@ -11423,7 +11871,7 @@ async function boot(){
   }catch(e){console.warn('Promo skipped:',e);G.state='menu';$('ovStart').classList.add('on')}
 }
 Object.assign(G,{houses:[],safe:0,day:1,jail:null,job:null,radarT:0,created:false,waitMorn:false,synced:false});
-window.__d={G,P1,BLD,get HUB(){return HUB},get AIR(){return AIR},PLANES,COPS,CARS,PEDS,REM,get INT(){return INT},startGame,startPromo,startPromoOnce,promoSeen,markPromoSeen,PROMO_SEEN_KEY,endPromo,get PROMO(){return PROMO},get FRESH_RESET(){return FRESH_RESET},shoot,nearestAction,doAction,startPick,pickTap,PK,bust,hurt,crime,spawnCop,enterB,exitB,getRoom,talkWorker,holdUp,doSleep,morning,buyHome,markOwned,enterPlane,enterCar,pushOut,onRemoteShot,syncPeers,get ROOM(){return ROOM},set ROOM(v){ROOM=v},get netOn(){return netOn},set netOn(v){netOn=v},goOnline,netInfo,netProbe,ensureOnline,leaveServer,openMenu,closeMenu,keys,stars,scene,camera,renderer,fmt,setWp,openMap,closeMap,startJob,goJail,jailOut,jailRelease,bankPanel,closeBank,ATM,atmKey,atmConfirm,bankAccount,bankGateAction,bankVaultAction,dealerPanel,boatPanel,spawnBoat,enterBoat,openCreator,resetData,toMain,SLOTS,readSlots,joinServer,closePanel,closeTalk,hubPanel,marketPanel,gunPanel,clothesPanel,barberPanel,salonPanel,safeAction,updateBoat,updateAir,spawnAirUnit,AIR_U,sendMoney,payBail,CARTYPES,gangPanel,jewelryPanel,fuelPanel,policePanel,parkingPanel,swingSword,setWep,cycleWep,talkResident,talkHostess,spawnHostesses,openSafeDial,SAFE,cutCar,cutPlane,cutCopCar,dragonWave,bloodBurst,bloodPool,CUTFX,DRAGONS,BLOODP,BLOODPOOL,damagePed,damageCop,talkHostess2:talkHostess,stealJewelry,rideOffer,enterPassenger,leavePassenger,updateTrafficLights,carMaxHp,swordPanel,jewelPanel,goldPanel,startZanStory,endZanStory,nextZanBeat,skipZanCine,get ZC(){return ZC},zanCanEnter,zanGateBlock,updateZanDoor,doorAction,ZAN_PRICE,grantZanGift,makeGunMesh,poseGun,setPersonGun,gunParts,get ZAN_DOOR(){return ZAN_DOOR},applyQuality,applyControls,paintSettings,CFG,tryJump,ROOMS,FH,elevSummon,elevGo,elevPanel,elevInCabin,updateElevator,get ELEV(){return INT&&INT.room.elev},get dynScale(){return dynScale},set dynScale(v){dynScale=v},QUESTS,ACHS,LEGCARS,get QP(){return QP},qCheck,qEv,qHeist,qCond,achCond,qOpenRecord,qOpenAch,openCtrl,applyLayout,get QLAY(){return QLAY},qGuide,SEA,seaBuild,seaTick,qTrialStart,qRaceStart,qSpawnBoss,qZoneCapture,qTraitorStart,QW,qNotify,finalStart,finalSnapshot,finalDamageMonster,finalGateTick,finalTick,get FINAL(){return FINAL},get FINAL_WORLD(){return FINAL_WORLD},get FINAL_PORTAL(){return FINAL_PORTAL},playCashCollectionSound,stopCashYTSound,playMissionCompleteSound,playAchievementUnlockSound,get qSoundStats(){return qSoundStats},get cashYTReady(){return cashYTReady},get cashYTDead(){return cashYTDead},set cashYTDead(v){cashYTDead=!!v},get cashYTState(){try{return cashYTPlayer?cashYTPlayer.getPlayerState():null}catch(_){return null}},get cashLastFallbackAt(){return cashLastFallbackAt}};
+window.__d={G,P1,BLD,get HUB(){return HUB},get AIR(){return AIR},PLANES,COPS,CARS,PEDS,REM,get INT(){return INT},startGame,startPromo,startPromoOnce,promoSeen,markPromoSeen,PROMO_SEEN_KEY,endPromo,get PROMO(){return PROMO},get FRESH_RESET(){return FRESH_RESET},shoot,nearestAction,doAction,startPick,pickTap,PK,bust,hurt,crime,spawnCop,enterB,exitB,getRoom,talkWorker,holdUp,doSleep,morning,buyHome,markOwned,enterPlane,enterCar,pushOut,onRemoteShot,syncPeers,get ROOM(){return ROOM},set ROOM(v){ROOM=v},get netOn(){return netOn},set netOn(v){netOn=v},goOnline,netInfo,netProbe,ensureOnline,leaveServer,openMenu,closeMenu,keys,stars,scene,camera,renderer,fmt,setWp,openMap,closeMap,startJob,goJail,jailOut,jailRelease,bankPanel,closeBank,ATM,atmKey,atmConfirm,bankAccount,bankGateAction,bankVaultAction,dealerPanel,boatPanel,spawnBoat,enterBoat,openCreator,resetData,toMain,SLOTS,readSlots,joinServer,closePanel,closeTalk,hubPanel,marketPanel,gunPanel,clothesPanel,barberPanel,salonPanel,safeAction,updateBoat,updateAir,spawnAirUnit,AIR_U,sendMoney,payBail,CARTYPES,gangPanel,jewelryPanel,fuelPanel,policePanel,parkingPanel,swingSword,setWep,cycleWep,talkResident,talkHostess,spawnHostesses,openSafeDial,SAFE,cutCar,cutPlane,cutCopCar,dragonWave,bloodBurst,bloodPool,CUTFX,DRAGONS,BLOODP,BLOODPOOL,damagePed,damageCop,talkHostess2:talkHostess,stealJewelry,rideOffer,enterPassenger,leavePassenger,updateTrafficLights,carMaxHp,swordPanel,jewelPanel,goldPanel,startZanStory,endZanStory,nextZanBeat,skipZanCine,get ZC(){return ZC},zanCanEnter,zanGateBlock,updateZanDoor,doorAction,ZAN_PRICE,grantZanGift,makeGunMesh,poseGun,setPersonGun,gunParts,get ZAN_DOOR(){return ZAN_DOOR},applyQuality,applyControls,paintSettings,CFG,tryJump,ROOMS,FH,elevSummon,elevGo,elevPanel,elevInCabin,updateElevator,get ELEV(){return INT&&INT.room.elev},get dynScale(){return dynScale},set dynScale(v){dynScale=v},QUESTS,ACHS,LEGCARS,get QP(){return QP},qCheck,qEv,qHeist,qCond,achCond,qOpenRecord,qOpenAch,openCtrl,applyLayout,get QLAY(){return QLAY},qGuide,SEA,seaBuild,seaTick,qTrialStart,qRaceStart,qSpawnBoss,qZoneCapture,qTraitorStart,QW,qNotify,finalStart,finalSnapshot,finalDamageMonster,finalGateTick,finalTick,get FINAL(){return FINAL},get FINAL_WORLD(){return FINAL_WORLD},get FINAL_PORTAL(){return FINAL_PORTAL},updDailyClaim:dailyClaim,updDailyState:dailyState,updDailyOpen:dailyOpen,updTutStart:tutStart,updTutMaybe:tutMaybeStart,get updTut(){return tut},updEvStart,updEvClear,get updEv(){return updEv},updRaceStart,updHeistStart,get updRace(){return updRace},get updHeist(){return updHeist},updSwordSound,updSirenSound,get updSndStats(){return updSndStats},get updPerf(){return updPerf},talkWorker,playCashCollectionSound,stopCashYTSound,playMissionCompleteSound,playAchievementUnlockSound,get qSoundStats(){return qSoundStats},get cashYTReady(){return cashYTReady},get cashYTDead(){return cashYTDead},set cashYTDead(v){cashYTDead=!!v},get cashYTState(){try{return cashYTPlayer?cashYTPlayer.getPlayerState():null}catch(_){return null}},get cashLastFallbackAt(){return cashLastFallbackAt}};
 boot();
 })();
 </script>
