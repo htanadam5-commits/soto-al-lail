@@ -881,7 +881,7 @@ html,body{height:100%}
 <button class="mb red" id="btnExit"><svg aria-hidden="true" fill="#fff" height="26" viewbox="0 0 24 24" width="26"><path d="M5 3h9v3H8v12h6v3H5zM16 8l5 4-5 4v-3h-5v-2h5z"></path></svg><span>خروج</span></button>
 <div class="row sm"><button class="btn alt" id="btnChar">شخصيتي</button><button class="btn alt" id="btnNew">لعبة جديدة</button><button class="btn alt" id="btnHow">كيف ألعب؟</button><button class="btn alt" id="btnCredits">عن اللعبة</button></div>
 <button class="btn alt" id="btnZanUpdate" style="width:100%;border-color:#d7a83c;color:#ffe29a;background:linear-gradient(135deg,rgba(80,52,10,.55),rgba(22,18,34,.9));">⚔️ تحديث زانريوتو — التحديث السادس</button>
-<div class="row sm"><button class="btn alt" id="btnRecord" style="border-color:#d7a83c;color:#ffe29a">📜 سجل إنجازاتي</button><button class="btn alt" id="btnAch" style="border-color:#d7a83c;color:#ffe29a">🏆 إنجازاتي</button><button class="btn alt" id="btnPromo" style="border-color:#d7a83c;color:#ffe29a">🎬 إعلان ZANRYUTO</button></div>
+<div class="row sm"><button class="btn alt" id="btnRecord" style="border-color:#d7a83c;color:#ffe29a">📜 سجل إنجازاتي</button><button class="btn alt" id="btnAch" style="border-color:#d7a83c;color:#ffe29a">🏆 إنجازاتي</button><button class="btn alt" id="btnPromo" style="border-color:#d7a83c;color:#ffe29a">🎬 إعلان ZANRYUTO</button></div><div class="row sm"><button class="btn alt" id="btnProfileMain" style="min-height:40px;border-color:#d7a83c;color:#ffe29a;background:linear-gradient(135deg,rgba(120,80,10,.65),rgba(22,18,34,.92));font-weight:900">👤 ملفي الشخصي</button><button class="btn alt" id="btnDailyMain" style="min-height:40px;border-color:#d7a83c;color:#ffe29a;background:linear-gradient(135deg,rgba(120,80,10,.65),rgba(22,18,34,.92));font-weight:900">🎁 المكافآت اليومية</button></div>
 <p class="note" id="noteNet"></p>
 </div></div></div>
 
@@ -1016,7 +1016,7 @@ html,body{height:100%}
 <div class="chips" id="nowTime"><button class="chip" data-h="7">صباح</button><button class="chip" data-h="12">ظهر</button><button class="chip" data-h="18.5">مساء</button><button class="chip" data-h="22">ليل</button></div>
 <div class="lab">اللاعبون في الغرفة</div><div id="mnPlayers"></div><div class="row"><button class="btn alt" id="mnGang">العصابة</button><button class="btn alt" id="mnInv">المجوهرات</button></div>
 <div class="row"><button class="btn alt" id="mnRecord" style="border-color:#d7a83c;color:#ffe29a">📜 سجل إنجازاتي</button><button class="btn alt" id="mnAch" style="border-color:#d7a83c;color:#ffe29a">🏆 إنجازاتي</button></div>
-<div class="row"><button class="btn alt" id="mnDaily" style="border-color:#d7a83c;color:#ffe29a">🎁 المكافأة اليومية</button><button class="btn alt" id="mnTut">🎓 إعادة التعليم</button></div>
+<div class="row"><button class="btn alt" id="mnDaily" style="border-color:#d7a83c;color:#ffe29a">🎁 المكافأة اليومية</button><button class="btn alt" id="mnProfile" style="border-color:#d7a83c;color:#ffe29a">👤 ملفي الشخصي</button><button class="btn alt" id="mnTut">🎓 إعادة التعليم</button></div>
 <div class="row"><button class="btn alt" id="mnRace">🏁 سباق جماعي (أونلاين)</button><button class="btn alt" id="mnHeist">🏦 سرقة بنك جماعية (أونلاين)</button></div>
 <div class="lab">أغنى اللصوص</div>
 <div class="lb" id="mnBoard"><span></span><span>لا توجد بيانات بعد</span><span></span></div>
@@ -1029,9 +1029,127 @@ html,body{height:100%}
 <p class="note" id="mnLink"></p>
 </div></div>
 <div class="ov" id="ovDaily"><div class="card"><h2>🎁 المكافآت اليومية</h2><p class="sub" id="dailySub"></p><div id="dailyGrid"></div><p class="note">ادخل كل يوم وتكبر مكافأتك لين 150,000$ ولقب «الوفي» في اليوم السابع. إذا غبت يوم ترجع السلسلة لليوم الأول.</p><div class="row"><button class="btn pri" id="dailyClaim" style="flex:1">🎁 استلم</button><button class="btn alt" id="dailyClose" style="flex:1">إغلاق</button></div></div></div>
+<!-- ===== الملف الشخصي: ملف لاعب + ID + مستوى (يظهر في الملف فقط) ===== -->
+<style id="prof-css">
+#toasts{z-index:95!important}
+#ovProfile{z-index:60;background:rgba(3,4,10,.86)}
+#ovProfile .profCard{width:min(580px,97vw);max-width:580px;max-height:96dvh;overflow-y:auto;overscroll-behavior:contain;
+ background:radial-gradient(120% 90% at 50% 0%,rgba(215,168,60,.20),rgba(10,12,26,.97) 55%),linear-gradient(160deg,#141830,#0a0c1c);
+ border:1.5px solid #d7a83c;border-radius:18px;padding:16px 16px 14px;box-shadow:0 0 34px rgba(215,168,60,.35),inset 0 0 0 1px rgba(255,226,154,.15);color:#f4ecd8}
+.profHead{display:flex;gap:12px;align-items:center}
+.profAva{flex:0 0 auto;width:64px;height:64px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+ font-size:30px;font-weight:900;color:#1a1206;background:radial-gradient(circle at 35% 30%,#ffe9a8,#d7a83c 60%,#8a6414);
+ border:2px solid #ffe29a;box-shadow:0 0 18px rgba(215,168,60,.55)}
+.profName{font-size:24px;font-weight:900;line-height:1.15;color:#fff}
+.profTitle{display:inline-block;margin-top:4px;padding:2px 12px;border-radius:999px;font-size:13px;font-weight:800;
+ color:#ffe29a;background:rgba(215,168,60,.16);border:1px solid rgba(215,168,60,.65)}
+.profTitles{margin-top:6px;display:flex;flex-wrap:wrap;gap:4px}
+.profTitles span{font-size:11px;padding:1px 8px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.18);color:#cfd6f2}
+.profIdRow{display:flex;gap:8px;align-items:center;margin:12px 0 4px;background:rgba(0,0,0,.35);border:1px dashed rgba(215,168,60,.6);border-radius:12px;padding:8px 10px}
+.profIdRow .lab2{font-size:12px;color:#b9c0dd;font-weight:700}
+.profId{white-space:nowrap;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:18px;font-weight:800;letter-spacing:1px;color:#ffe29a;direction:ltr}
+.profCopy{margin-inline-start:auto;min-height:40px;padding:6px 16px;border-radius:10px;border:1px solid #d7a83c;cursor:pointer;
+ background:linear-gradient(135deg,#d7a83c,#9a721c);color:#1a1206;font-weight:900;font-size:14px;font-family:inherit}
+.profLvl{display:flex;align-items:center;gap:14px;margin:12px 0 4px;background:rgba(0,0,0,.30);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:10px 14px}
+.profLvlNum{text-align:center;flex:0 0 auto}
+.profLvlNum b{display:block;font-size:38px;line-height:1;color:#ffd76a;text-shadow:0 0 16px rgba(255,200,61,.6)}
+.profLvlNum span{font-size:11px;color:#b9c0dd;font-weight:800}
+.profXpWrap{flex:1;min-width:0}
+.profXpTxt{display:flex;justify-content:space-between;font-size:13px;font-weight:800;color:#e8e2cf;margin-bottom:5px}
+.profXpTxt .mx{color:#ffd76a;font-size:16px;letter-spacing:2px}
+.profXpBar{height:14px;border-radius:999px;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.18);overflow:hidden}
+.profXpBar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#9a721c,#ffd76a,#fff0b8);box-shadow:0 0 12px rgba(255,200,61,.7);transition:width .5s}
+.profXpNext{font-size:11.5px;color:#aab3d4;margin-top:4px}
+.profGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0 4px}
+.profStat{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:9px 6px;text-align:center}
+.profStat .ic{font-size:19px}
+.profStat b{display:block;font-size:17px;color:#fff;margin-top:2px;direction:ltr}
+.profStat span{font-size:11.5px;color:#b9c0dd;font-weight:700}
+.profStat small{display:block;font-size:10.5px;color:#8f99bd;margin-top:2px}
+.profSec{margin-top:14px;border-top:1px solid rgba(215,168,60,.35);padding-top:12px}
+.profSec h3{margin:0 0 8px;font-size:16px;color:#ffe29a}
+.profFriendRow{display:flex;gap:8px}
+.profFriendRow input{flex:1;min-width:0;min-height:44px;border-radius:11px;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.4);
+ color:#fff;font-size:16px;padding:6px 12px;font-family:ui-monospace,Menlo,Consolas,monospace;direction:ltr;text-align:center;letter-spacing:1px}
+.profFriendRow button{min-height:44px;padding:6px 18px;border-radius:11px;border:1px solid #41c7e8;cursor:pointer;font-family:inherit;
+ background:linear-gradient(135deg,#1a8aa8,#0f5d78);color:#fff;font-weight:900;font-size:14.5px}
+.profMsg{min-height:20px;font-size:13.5px;margin:8px 2px 0;color:#cfd6f2}
+.profMsg.bad{color:#ff9a9a}.profMsg.good{color:#8df0b6}
+.profFriends{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.profFriends button{min-height:38px;padding:4px 12px;border-radius:999px;border:1px solid rgba(215,168,60,.6);background:rgba(215,168,60,.12);
+ color:#ffe29a;font-weight:800;font-size:13px;cursor:pointer;font-family:inherit}
+.profFriendCard{margin-top:10px;background:rgba(0,0,0,.32);border:1px solid rgba(65,199,232,.5);border-radius:14px;padding:12px}
+.profClose{width:100%;margin-top:14px;min-height:46px;border-radius:12px;border:1px solid rgba(255,255,255,.3);cursor:pointer;
+ background:rgba(255,255,255,.08);color:#fff;font-weight:900;font-size:15px;font-family:inherit}
+.profNote{font-size:11.5px;color:#8f99bd;margin-top:8px;text-align:center}
+/* مكافآت يومية أفخم */
+#ovDaily{z-index:58}
+#ovDaily .card{background:radial-gradient(120% 90% at 50% 0%,rgba(215,168,60,.24),rgba(10,12,26,.97) 58%),linear-gradient(160deg,#171b38,#0a0c1c);
+ border:1.5px solid #d7a83c;border-radius:18px;box-shadow:0 0 34px rgba(215,168,60,.4);color:#f4ecd8}
+#ovDaily h2{color:#ffd76a;text-shadow:0 0 18px rgba(255,200,61,.5)}
+#dailyGrid{gap:8px}
+#dailyGrid .dayCell{position:relative;border:1px solid rgba(215,168,60,.4);border-radius:14px;padding:10px 3px 8px;
+ background:linear-gradient(170deg,rgba(255,255,255,.08),rgba(0,0,0,.28))}
+#dailyGrid .dayCell .dic{font-size:22px;display:block;line-height:1.2}
+#dailyGrid .dayCell b{font-size:12px;color:#cfd6f2}
+#dailyGrid .dayCell .damt{display:block;font-size:13.5px;font-weight:900;color:#ffd76a;direction:ltr}
+#dailyGrid .dayCell .dextra{display:block;font-size:10.5px;color:#aab3d4;min-height:14px}
+#dailyGrid .dayCell.today{border-color:#ffd76a;background:linear-gradient(170deg,rgba(255,200,61,.30),rgba(120,80,10,.35));
+ box-shadow:0 0 18px rgba(255,200,61,.65);animation:profPulse 1.4s ease-in-out infinite}
+#dailyGrid .dayCell.today::after{content:'اليوم';position:absolute;top:-9px;inset-inline-start:50%;transform:translateX(50%);
+ background:#ffd76a;color:#1a1206;font-size:10px;font-weight:900;padding:1px 9px;border-radius:999px}
+#dailyGrid .dayCell.done{opacity:.75;border-color:rgba(77,255,166,.55)}
+#dailyGrid .dayCell.done::after{content:'✓';position:absolute;top:2px;inset-inline-end:7px;color:#4dffa6;font-weight:900}
+#dailyGrid .dayCell.day7{border-color:#ffe29a;background:linear-gradient(170deg,rgba(255,215,106,.28),rgba(90,60,8,.4))}
+@keyframes profPulse{0%,100%{box-shadow:0 0 10px rgba(255,200,61,.45)}50%{box-shadow:0 0 24px rgba(255,200,61,.85)}}
+@media(prefers-reduced-motion:reduce){#dailyGrid .dayCell.today{animation:none}.profXpBar i{transition:none}}
+#dailyClaim{background:linear-gradient(135deg,#ffe29a,#d7a83c 55%,#9a721c)!important;color:#1a1206!important;border-color:#ffe29a!important;
+ font-size:17px!important;min-height:50px;border-radius:13px!important;box-shadow:0 0 20px rgba(255,200,61,.55)}
+#dailyClaim:disabled{opacity:.55;box-shadow:none}
+#dailyClose{min-height:50px;border-radius:13px!important}
+@media(max-width:560px){.profGrid{grid-template-columns:repeat(2,1fr)}.profName{font-size:21px}.profAva{width:54px;height:54px;font-size:25px}}
+</style>
+<div class="ov" id="ovProfile" role="dialog" aria-label="الملف الشخصي للاعب">
+ <div class="card profCard">
+  <div class="profHead">
+   <div class="profAva" id="profAva">؟</div>
+   <div style="min-width:0">
+    <div class="profName" id="profName">—</div>
+    <span class="profTitle" id="profTitle">بدون لقب بعد</span>
+    <div class="profTitles" id="profTitles"></div>
+   </div>
+  </div>
+  <div class="profIdRow">
+   <span class="lab2">الآي دي حقك<br>شاركه مع أصحابك</span>
+   <span class="profId" id="profId">HTN-······</span>
+   <button class="profCopy" id="profCopy" type="button">📋 نسخ الـ ID</button>
+  </div>
+  <div class="profLvl">
+   <div class="profLvlNum"><b id="profLvlNum">1</b><span>المستوى</span></div>
+   <div class="profXpWrap">
+    <div class="profXpTxt"><span>نقاط الخبرة XP</span><span id="profXpTxt">0 / 100</span></div>
+    <div class="profXpBar"><i id="profXpBar" style="width:0%"></i></div>
+    <div class="profXpNext" id="profXpNext"></div>
+   </div>
+  </div>
+  <div class="profGrid" id="profGrid"></div>
+  <div class="profSec">
+   <h3>👥 إضافة صديق بالـ ID</h3>
+   <div class="profFriendRow">
+    <input id="profFriendIn" maxlength="14" autocomplete="off" autocapitalize="characters" placeholder="HTN-XXXXXX" aria-label="آي دي الصديق">
+    <button id="profFriendGo" type="button">إضافة وعرض ملفه</button>
+   </div>
+   <p class="profMsg" id="profMsg"></p>
+   <div class="profFriends" id="profFriends"></div>
+   <div id="profFriendBox"></div>
+  </div>
+  <button class="profClose" id="profClose" type="button">إغلاق</button>
+  <p class="profNote">المستوى يظهر هنا في ملفك الشخصي فقط، ولا يظهر أثناء اللعب. أقصى مستوى 40.</p>
+ </div>
+</div>
 <div class="ov" id="ovOnline"><div class="card"><h2>اللعب الجماعي</h2><p class="sub">العب مع أصدقائك في نفس المدينة. أنشئ غرفة جديدة وحدد عدد اللاعبين، أو انضم إلى غرفة موجودة.</p><p class="st" id="onStat">جارٍ الاتصال بـ Firebase...</p>
 <div class="mlist"><button class="btn pri" id="onCreate">إنشاء غرفة</button><button class="btn pri" id="onJoin" style="background:#1a8aa8;border-color:var(--cyan);box-shadow:0 0 18px rgba(41,227,255,.4)">انضمام إلى غرفة</button><button class="btn alt" id="onBack">رجوع</button></div></div></div>
-<div class="ov" id="ovServers"><div class="card"><h2>اختر غرفة</h2><p class="sub">عشر غرف. تظهر الغرفة عندما يكون فيها لاعب.</p><p class="st" id="srvStat">جارٍ الاتصال بـ Firebase...</p><p class="sub" style="font-size:12px;opacity:.75">نسخة الأونلاين: 2026-12-30 · دخول الغرف v3 · صاحب الغرفة يطلع = السيرفر ينحذف · تحديث 2026-12-31: تحديث التحسينات والمكافآت اليومية — تعليم للجديد + أحداث عشوائية + حوارات أكثر + سباقات وسرقة بنك جماعية + أصوات جديدة + أداء أخف · الوحش ينط أثناء حوار عزام ثم مواجهة أرضية + بيت عزام + المهمة 53 · الإعلان مرة واحدة بس</p><div id="srvList"></div><div class="row" style="margin-top:10px"><button class="btn alt" id="srvBack">رجوع</button><button class="btn" id="srvRef" onclick="this.blur()">تحديث</button></div></div></div>
+<div class="ov" id="ovServers"><div class="card"><h2>اختر غرفة</h2><p class="sub">عشر غرف. تظهر الغرفة عندما يكون فيها لاعب.</p><p class="st" id="srvStat">جارٍ الاتصال بـ Firebase...</p><p class="sub" style="font-size:12px;opacity:.75">نسخة الأونلاين: 2026-12-30 · دخول الغرف v3 · صاحب الغرفة يطلع = السيرفر ينحذف · الملف الشخصي والـ ID والمستوى 40 · تحديث 2026-12-31: تحديث التحسينات والمكافآت اليومية — تعليم للجديد + أحداث عشوائية + حوارات أكثر + سباقات وسرقة بنك جماعية + أصوات جديدة + أداء أخف · الوحش ينط أثناء حوار عزام ثم مواجهة أرضية + بيت عزام + المهمة 53 · الإعلان مرة واحدة بس</p><div id="srvList"></div><div class="row" style="margin-top:10px"><button class="btn alt" id="srvBack">رجوع</button><button class="btn" id="srvRef" onclick="this.blur()">تحديث</button></div></div></div>
 <div class="ov" id="ovCreateRoom"><div class="card"><h2>إنشاء غرفة</h2><p class="st" id="crStat">جارٍ الاتصال بـ Firebase...</p>
 <label class="lab" for="crName">اسم الغرفة</label><input autocomplete="off" class="nick" id="crName" maxlength="18" placeholder="مثال: عصابة الأصدقاء"/>
 <div class="lab">عدد اللاعبين: <b id="crMaxV">8</b></div><input id="crMax" max="30" min="1" type="range" value="8"/>
@@ -8064,7 +8182,7 @@ function frame(now){
    never downloads movement/events from every room. Legacy clients that wrote
    players/<uid>/presence are still read, and mirrored to while one is present. */
 const ART_URL='';
-const NET_BUILD='2026-12-30 · دخول الغرف v3 · تحديث 2026-12-31: تحديث التحسينات والمكافآت اليومية — تعليم للجديد + أحداث عشوائية + حوارات أكثر + سباقات وسرقة بنك جماعية + أصوات جديدة + أداء أخف · الوحش ينط أثناء حوار عزام ثم مواجهة أرضية + بيت عزام + المهمة 53 · الإعلان مرة واحدة بس';
+const NET_BUILD='2026-12-30 · دخول الغرف v3 · الملف الشخصي والـ ID والمستوى 40 · تحديث 2026-12-31: تحديث التحسينات والمكافآت اليومية — تعليم للجديد + أحداث عشوائية + حوارات أكثر + سباقات وسرقة بنك جماعية + أصوات جديدة + أداء أخف · الوحش ينط أثناء حوار عزام ثم مواجهة أرضية + بيت عزام + المهمة 53 · الإعلان مرة واحدة بس';
 let LOBBY=null,ROOM=null,DB=null,USERC=null,myPeer=null,myUid=null,lastPres=0,netT=0,boardT=0,netState='checking',netOn=false,unsubs=[],curSrv=null,SLOTS=Array.from({length:10},()=>({n:0,mx:0,sn:'',names:[]}));
 const firebaseConfig={apiKey:"AIzaSyCyGS-vam4JRIPsqAg3Ypkpxh5t6CBqzJY",authDomain:"sotoallail.firebaseapp.com",databaseURL:"https://sotoallail-default-rtdb.firebaseio.com",projectId:"sotoallail",storageBucket:"sotoallail.firebasestorage.app",messagingSenderId:"244277684141",appId:"1:244277684141:web:e8f6a78a25c4363579e324",measurementId:"G-6280VGZ2G1"};
 let fbApp=null,fbAuth=null,fbDb=null;
@@ -11629,7 +11747,7 @@ function updEvTick(dt){
     if(a.t<=0){toast('اختفى الكنز المفاجئ...','bad');updEvClear(true)}}
   else if(a.kind==='chase'){
     a.t+=dt;
-    if(stars()===0&&a.t>3){G.money+=8000;
+    if(stars()===0&&a.t>3){G.money+=8000;G.stats.ev=(G.stats.ev||0)+1;
       toast('🏆 نجوت من المطاردة المفاجئة! مكافأة +'+fmt(8000),'gold');
       beep(880,.12,'sine',.06);setTimeout(()=>beep(1320,.22,'sine',.06),140);
       updEv.active=null;save()}}}
@@ -11872,6 +11990,279 @@ async function boot(){
 }
 Object.assign(G,{houses:[],safe:0,day:1,jail:null,job:null,radarT:0,created:false,waitMorn:false,synced:false});
 window.__d={G,P1,BLD,get HUB(){return HUB},get AIR(){return AIR},PLANES,COPS,CARS,PEDS,REM,get INT(){return INT},startGame,startPromo,startPromoOnce,promoSeen,markPromoSeen,PROMO_SEEN_KEY,endPromo,get PROMO(){return PROMO},get FRESH_RESET(){return FRESH_RESET},shoot,nearestAction,doAction,startPick,pickTap,PK,bust,hurt,crime,spawnCop,enterB,exitB,getRoom,talkWorker,holdUp,doSleep,morning,buyHome,markOwned,enterPlane,enterCar,pushOut,onRemoteShot,syncPeers,get ROOM(){return ROOM},set ROOM(v){ROOM=v},get netOn(){return netOn},set netOn(v){netOn=v},goOnline,netInfo,netProbe,ensureOnline,leaveServer,openMenu,closeMenu,keys,stars,scene,camera,renderer,fmt,setWp,openMap,closeMap,startJob,goJail,jailOut,jailRelease,bankPanel,closeBank,ATM,atmKey,atmConfirm,bankAccount,bankGateAction,bankVaultAction,dealerPanel,boatPanel,spawnBoat,enterBoat,openCreator,resetData,toMain,SLOTS,readSlots,joinServer,closePanel,closeTalk,hubPanel,marketPanel,gunPanel,clothesPanel,barberPanel,salonPanel,safeAction,updateBoat,updateAir,spawnAirUnit,AIR_U,sendMoney,payBail,CARTYPES,gangPanel,jewelryPanel,fuelPanel,policePanel,parkingPanel,swingSword,setWep,cycleWep,talkResident,talkHostess,spawnHostesses,openSafeDial,SAFE,cutCar,cutPlane,cutCopCar,dragonWave,bloodBurst,bloodPool,CUTFX,DRAGONS,BLOODP,BLOODPOOL,damagePed,damageCop,talkHostess2:talkHostess,stealJewelry,rideOffer,enterPassenger,leavePassenger,updateTrafficLights,carMaxHp,swordPanel,jewelPanel,goldPanel,startZanStory,endZanStory,nextZanBeat,skipZanCine,get ZC(){return ZC},zanCanEnter,zanGateBlock,updateZanDoor,doorAction,ZAN_PRICE,grantZanGift,makeGunMesh,poseGun,setPersonGun,gunParts,get ZAN_DOOR(){return ZAN_DOOR},applyQuality,applyControls,paintSettings,CFG,tryJump,ROOMS,FH,elevSummon,elevGo,elevPanel,elevInCabin,updateElevator,get ELEV(){return INT&&INT.room.elev},get dynScale(){return dynScale},set dynScale(v){dynScale=v},QUESTS,ACHS,LEGCARS,get QP(){return QP},qCheck,qEv,qHeist,qCond,achCond,qOpenRecord,qOpenAch,openCtrl,applyLayout,get QLAY(){return QLAY},qGuide,SEA,seaBuild,seaTick,qTrialStart,qRaceStart,qSpawnBoss,qZoneCapture,qTraitorStart,QW,qNotify,finalStart,finalSnapshot,finalDamageMonster,finalGateTick,finalTick,get FINAL(){return FINAL},get FINAL_WORLD(){return FINAL_WORLD},get FINAL_PORTAL(){return FINAL_PORTAL},updDailyClaim:dailyClaim,updDailyState:dailyState,updDailyOpen:dailyOpen,updTutStart:tutStart,updTutMaybe:tutMaybeStart,get updTut(){return tut},updEvStart,updEvClear,get updEv(){return updEv},updRaceStart,updHeistStart,get updRace(){return updRace},get updHeist(){return updHeist},updSwordSound,updSirenSound,get updSndStats(){return updSndStats},get updPerf(){return updPerf},talkWorker,playCashCollectionSound,stopCashYTSound,playMissionCompleteSound,playAchievementUnlockSound,get qSoundStats(){return qSoundStats},get cashYTReady(){return cashYTReady},get cashYTDead(){return cashYTDead},set cashYTDead(v){cashYTDead=!!v},get cashYTState(){try{return cashYTPlayer?cashYTPlayer.getPlayerState():null}catch(_){return null}},get cashLastFallbackAt(){return cashLastFallbackAt}};
+/* ===== الملف الشخصي + ID + مستوى XP =====
+   المستوى/XP لا يظهران في HUD اللعب إطلاقاً — في الملف الشخصي فقط.
+   XP من أفعال حقيقية: مهام، سرقات، قتل، سرقة سيارات، وظائف، أحداث عشوائية. */
+(function(){
+'use strict';
+var PROF_KEY='sl_profile_v1_'+(typeof QPID!=='undefined'?QPID:'local');
+var MAX_LVL=40;
+function xpThreshold(l){return 80*(l-1)+20*(l-1)*(l-1)} /* XP التراكمي لبلوغ المستوى l */
+var XP_MAX=xpThreshold(MAX_LVL);
+function levelFromXp(xp){var l=1;while(l<MAX_LVL&&xp>=xpThreshold(l+1))l++;return l}
+function newId(){var A='ABCDEFGHJKMNPQRSTUVWXYZ23456789',s='';for(var i=0;i<6;i++)s+=A[Math.floor(Math.random()*A.length)];return 'HTN-'+s}
+var prof={id:newId(),xp:0,jailed:0,spent:0,friends:[]};
+try{var saved=JSON.parse(localStorage.getItem(PROF_KEY)||'null');
+ if(saved&&saved.id)prof={id:String(saved.id),xp:Math.min(XP_MAX,Math.max(0,+saved.xp||0)),
+  jailed:Math.max(0,saved.jailed|0),spent:Math.max(0,+saved.spent||0),
+  friends:Array.isArray(saved.friends)?saved.friends.slice(0,30):[]};
+ else{/* أول مرة: XP يبدأ من التقدم الموجود في الحفظ الحالي ثم يتراكم */
+  var q0=(typeof QP!=='undefined'&&QP.done)?Object.keys(QP.done).length:0;
+  var st0=(typeof G!=='undefined'&&G.stats)?G.stats:{};
+  prof.xp=Math.min(XP_MAX,q0*120+(st0.kills|0)*15+(st0.heists|0)*40+(st0.cars|0)*20+(st0.jobs|0)*30)}}catch(_){}
+function profSave(){try{localStorage.setItem(PROF_KEY,JSON.stringify(prof))}catch(_){}}
+profSave();
+function el(id){return document.getElementById(id)}
+function money(n){return (typeof fmt==='function')?fmt(n):('$'+Math.round(n||0).toLocaleString('en-US'))}
+function myName(){var n='';try{n=(el('nick').value||'').replace(/[<>]/g,'').trim()}catch(_){}
+ return n||(typeof G!=='undefined'&&G.name)||'لص'}
+function myTitle(){try{return (typeof QP!=='undefined'&&QP.title)||''}catch(_){return ''}}
+function wealth(){return (G.money||0)+(G.bank||0)+(G.safe||0)}
+function profData(){
+ var lvl=levelFromXp(prof.xp),maxed=lvl>=MAX_LVL;
+ return {id:prof.id,name:myName(),title:myTitle(),
+  titles:(typeof QP!=='undefined'&&QP.titles)?QP.titles.slice():[],
+  kills:(G.stats&&G.stats.kills)|0,jailed:prof.jailed,
+  money:Math.round(wealth()),cash:Math.round(G.money||0),bank:Math.round(G.bank||0),safe:Math.round(G.safe||0),
+  spent:Math.round(prof.spent),heists:(G.stats&&G.stats.heists)|0,
+  quests:(typeof QP!=='undefined'&&QP.done)?Object.keys(QP.done).length:0,
+  level:lvl,xp:maxed?'MAX':Math.round(prof.xp),xpMax:maxed,updated:Date.now()}}
+/* --- XP صامت: بدون أي إشعار أثناء اللعب حتى لا يظهر المستوى في القيم --- */
+function profXP(n){if(!(n>0)||prof.xp>=XP_MAX)return;prof.xp=Math.min(XP_MAX,prof.xp+n);profSave();profPublishSoon()}
+/* --- تتبع الأفعال الحقيقية والإنفاق --- */
+var base=null,suppressSpendUntil=0;
+function snapshot(){return{kills:(G.stats&&G.stats.kills)|0,heists:(G.stats&&G.stats.heists)|0,
+ cars:(G.stats&&G.stats.cars)|0,jobs:(G.stats&&G.stats.jobs)|0,
+ quests:(typeof QP!=='undefined'&&QP.done)?Object.keys(QP.done).length:0,
+ ev:(G.stats&&G.stats.ev)|0,wealth:wealth()}}
+function profTick(){
+ try{
+  if(!base){base=snapshot();return}
+  var s=snapshot(),gain=0;
+  if(s.kills>base.kills)gain+=(s.kills-base.kills)*15;
+  if(s.heists>base.heists)gain+=(s.heists-base.heists)*40;
+  if(s.cars>base.cars)gain+=(s.cars-base.cars)*20;
+  if(s.jobs>base.jobs)gain+=(s.jobs-base.jobs)*30;
+  if(s.quests>base.quests)gain+=(s.quests-base.quests)*120;
+  if(s.ev>base.ev)gain+=(s.ev-base.ev)*60;
+  if(s.wealth<base.wealth&&Date.now()>suppressSpendUntil){
+   prof.spent+=(base.wealth-s.wealth);profSave();profPublishSoon()}
+  base=s;
+  if(gain>0)profXP(gain);
+ }catch(_){}
+}
+setInterval(profTick,450);
+/* السجن: bust(arrest=true) هي لحظة السجن الحقيقية */
+try{
+ var origBust=bust;
+ bust=function(why,arrest){
+  suppressSpendUntil=Date.now()+5000; /* خسارة الحقيبة عند القبض ليست إنفاقاً */
+  if(arrest){prof.jailed++;profSave();profPublishSoon()}
+  return origBust(why,arrest)};
+}catch(_){}
+/* لعبة جديدة: يتصفر الملف (يبقى الـ ID والأصدقاء) */
+try{
+ var origReset=resetData;
+ resetData=function(){suppressSpendUntil=Date.now()+5000;var r=origReset();
+  prof.xp=0;prof.jailed=0;prof.spent=0;profSave();base=null;profPublishSoon();return r};
+}catch(_){}
+/* أحداث عشوائية: كنز مفاجئ + نجاة من مطاردة (شاحنة الذهب تمر عبر heists) */
+try{
+ var origEvAction=updEvAction;
+ updEvAction=function(){var a=origEvAction();
+  if(a&&/كنز/.test(a.label||'')){var f=a.fn;a.fn=function(){var r=f();profXP(60);return r}}
+  return a};
+}catch(_){}
+/* --- نشر الملف عبر Firebase الحالي تحت مسار profiles الأساسي --- */
+var pubT=0,pubSig='';
+function profPublishSoon(){var now=Date.now();if(now-pubT<6000)return;pubT=now;profPublish()}
+function profPublish(){
+ try{
+  var d=profData(),sig=JSON.stringify([d.name,d.title,d.kills,d.jailed,d.money,d.spent,d.level,String(d.xp),d.quests]);
+  if(sig===pubSig)return;
+  var go=function(){
+   try{
+    if(typeof fbDb==='undefined'||!fbDb||typeof myUid==='undefined'||!myUid)return;
+    fbDb.ref('profiles/'+prof.id).set(d).then(function(){pubSig=sig}).catch(function(){});
+   }catch(_){}};
+  if(typeof fbDb!=='undefined'&&fbDb&&typeof myUid!=='undefined'&&myUid)go();
+  else if(typeof ensureOnline==='function')ensureOnline().then(go).catch(function(){});
+ }catch(_){}
+}
+setInterval(profPublish,20000);
+setTimeout(profPublish,3500);
+/* --- عرض الملف --- */
+var profFrom='main';
+function statHtml(ic,val,lab,small){
+ return '<div class="profStat"><div class="ic">'+ic+'</div><b>'+val+'</b><span>'+lab+'</span>'+
+  (small?'<small>'+small+'</small>':'')+'</div>'}
+function num(v){var n=Number(v);return isFinite(n)?Math.round(n):0}
+function gridHtml(d){
+ return statHtml('☠️',num(d.kills),'ناس قتلهم')+
+  statHtml('🔒',num(d.jailed),'مرات انسجن')+
+  statHtml('💰',money(num(d.money)),'فلوسه',
+   (d.cash!=null)?('حقيبة '+money(num(d.cash))+' · بنك '+money(num(d.bank))+' · خزنة '+money(num(d.safe))):'')+
+  statHtml('🛒',money(num(d.spent)),'كم أنفق إجمالاً')+
+  statHtml('🏦',num(d.heists),'سرقات ناجحة')+
+  statHtml('📜',num(d.quests)+' / 53','مهام مكتملة')}
+function lvlHtml(d){
+ d={level:Math.max(1,Math.min(MAX_LVL,num(d.level)||1)),xp:d.xp,xpMax:d.xpMax===true};
+ if(d.xpMax||d.level>=MAX_LVL)return{num:MAX_LVL,txt:'<span class="mx">MAX</span>',pct:100,
+  next:'ختمت المستوى! XP عند الحد الأقصى 🏆'};
+ var cur=xpThreshold(d.level),nxt=xpThreshold(d.level+1),xp=+d.xp||0;
+ return{num:d.level,txt:Math.round(xp-cur)+' / '+(nxt-cur),pct:Math.max(0,Math.min(100,(xp-cur)/(nxt-cur)*100)),
+  next:'باقي '+(nxt-xp)+' XP للمستوى '+(d.level+1)+' (الأقصى 40)'}}
+function profPaint(){
+ var d=profData(),L=lvlHtml(d);
+ el('profAva').textContent=(d.name||'؟').trim().charAt(0)||'؟';
+ el('profName').textContent=d.name;
+ el('profTitle').textContent=d.title?('👑 '+d.title):'بدون لقب بعد — الألقاب من المهام والمكافآت';
+ el('profTitles').innerHTML=d.titles.filter(function(t){return t!==d.title})
+  .map(function(t){return '<span>'+String(t).replace(/[<>&"]/g,'')+'</span>'}).join('');
+ el('profId').textContent=d.id;
+ el('profLvlNum').textContent=L.num;
+ el('profXpTxt').innerHTML=L.txt;
+ el('profXpBar').style.width=L.pct+'%';
+ el('profXpNext').textContent=L.next;
+ el('profGrid').innerHTML=gridHtml(d);
+ paintFriends();
+}
+function paintFriends(){
+ var box=el('profFriends');box.innerHTML='';
+ prof.friends.forEach(function(f){
+  var b=document.createElement('button');b.type='button';
+  b.textContent='👤 '+(f.name||f.id)+' · '+f.id;
+  b.addEventListener('click',function(){el('profFriendIn').value=f.id;lookupFriend(f.id)});
+  box.appendChild(b)});
+}
+function profMsg(t,kind){var m=el('profMsg');m.textContent=t||'';m.className='profMsg '+(kind||'')}
+function profOpen(from){
+ profFrom=from||'main';profPaint();profMsg('');
+ el('profFriendBox').innerHTML='';
+ if(profFrom==='menu')el('ovMenu').classList.remove('on');
+ el('ovProfile').classList.add('on');
+ profPublish();
+}
+function profClose(){
+ el('ovProfile').classList.remove('on');
+ if(profFrom==='menu'){el('ovMenu').classList.add('on');
+  try{if(typeof paintMenu==='function')paintMenu()}catch(_){}}
+}
+el('profClose').addEventListener('click',profClose);
+el('profCopy').addEventListener('click',function(){
+ var done=function(){profMsg('تم نسخ الـ ID حقك: '+prof.id+' — ارسله لصاحبك عشان يضيفك ✓','good')};
+ try{
+  if(navigator.clipboard&&navigator.clipboard.writeText)
+   navigator.clipboard.writeText(prof.id).then(done).catch(function(){fallback()});
+  else fallback();
+ }catch(_){fallback()}
+ function fallback(){
+  try{var t=document.createElement('textarea');t.value=prof.id;t.style.position='fixed';t.style.opacity='0';
+   document.body.appendChild(t);t.select();document.execCommand('copy');t.remove();done()}
+  catch(_){profMsg('الـ ID حقك: '+prof.id+' (انسخه يدوياً)','')}}});
+/* --- إضافة صديق وعرض ملفه --- */
+function friendCard(d){
+ var L=lvlHtml(d);
+ var titles=(Array.isArray(d.titles)?d.titles:[]).filter(function(t){return t!==d.title});
+ return '<div class="profFriendCard">'+
+  '<div class="profHead"><div class="profAva" style="width:52px;height:52px;font-size:24px">'+
+   String(d.name||'؟').replace(/[<>&"]/g,'').trim().charAt(0)+'</div><div>'+
+   '<div class="profName" style="font-size:20px">'+String(d.name||'لاعب').replace(/[<>&"]/g,'')+'</div>'+
+   '<span class="profTitle">'+(d.title?('👑 '+String(d.title).replace(/[<>&"]/g,'')):'بدون لقب بعد')+'</span>'+
+   (titles.length?'<div class="profTitles">'+titles.map(function(t){
+     return '<span>'+String(t).replace(/[<>&"]/g,'')+'</span>'}).join('')+'</div>':'')+
+  '</div></div>'+
+  '<div class="profIdRow"><span class="lab2">الـ ID</span><span class="profId" style="font-size:16px">'+
+   String(d.id||'').replace(/[<>&"]/g,'')+'</span></div>'+
+  '<div class="profLvl"><div class="profLvlNum"><b style="font-size:30px">'+L.num+'</b><span>المستوى</span></div>'+
+   '<div class="profXpWrap"><div class="profXpTxt"><span>XP</span><span>'+L.txt+'</span></div>'+
+   '<div class="profXpBar"><i style="width:'+L.pct+'%"></i></div>'+
+   '<div class="profXpNext">'+L.next+'</div></div></div>'+
+  '<div class="profGrid">'+gridHtml(d)+'</div></div>'}
+function lookupFriend(raw){
+ var id=String(raw||'').trim().toUpperCase().replace(/\s+/g,'');
+ if(!/^HTN-[A-Z0-9]{4,10}$/.test(id)){
+  profMsg('اكتب الـ ID بصيغته الصحيحة، مثال: HTN-AB12CD','bad');return}
+ if(id===prof.id){profMsg('هذا الـ ID حقك أنت 😄 ارسله لصاحبك عشان يضيفك، واكتب الـ ID حقه هنا.','');return}
+ profMsg('جارٍ البحث عن '+id+' …','');
+ var go=function(){
+  try{
+   if(typeof fbDb==='undefined'||!fbDb){profMsg('ما فيه اتصال الحين — تأكد من النت وحاول مرة ثانية.','bad');return}
+   var settled=false;
+   setTimeout(function(){if(!settled){settled=true;
+    profMsg('طال البحث وما وصل رد — تأكد من اتصالك بالنت وحاول مرة ثانية.','bad')}},12000);
+   fbDb.ref('profiles/'+id).once('value').then(function(snap){
+    if(settled)return;settled=true;
+    var d=snap.val();
+    if(!d){profMsg('ما لقينا لاعب بهذا الـ ID ('+id+'). تأكد من الحروف والأرقام، ولازم صاحبك يفتح اللعبة وملفه الشخصي مرة عشان يظهر.','bad');
+     el('profFriendBox').innerHTML='';return}
+    d.id=id;
+    el('profFriendBox').innerHTML=friendCard(d);
+    var ex=prof.friends.filter(function(f){return f.id===id})[0];
+    if(ex)ex.name=d.name||id;else prof.friends.unshift({id:id,name:d.name||id});
+    prof.friends=prof.friends.slice(0,30);profSave();paintFriends();
+    profMsg('تمت إضافة '+(d.name||id)+' إلى أصحابك ✓ هذا ملفه الشخصي:','good');
+   }).catch(function(){if(settled)return;settled=true;
+    profMsg('تعذر جلب ملف الصديق — تأكد من الاتصال وحاول مرة ثانية.','bad')});
+  }catch(_){profMsg('تعذر جلب ملف الصديق — حاول مرة ثانية.','bad')}};
+ if(typeof fbDb!=='undefined'&&fbDb&&typeof myUid!=='undefined'&&myUid)go();
+ else if(typeof ensureOnline==='function')ensureOnline().then(go).catch(go);
+ else go();
+}
+el('profFriendGo').addEventListener('click',function(){lookupFriend(el('profFriendIn').value)});
+el('profFriendIn').addEventListener('keydown',function(e){
+ if(e.key==='Enter')lookupFriend(el('profFriendIn').value)});
+/* --- أزرار القائمة الرئيسية وقائمة اللعب --- */
+var bMain=el('btnProfileMain');
+if(bMain)bMain.addEventListener('click',function(){try{ensureAudio()}catch(_){}profOpen('main')});
+var bMenu=el('mnProfile');
+if(bMenu)bMenu.addEventListener('click',function(){try{ensureAudio()}catch(_){}profOpen('menu')});
+var bDaily=el('btnDailyMain');
+if(bDaily)bDaily.addEventListener('click',function(){
+ try{ensureAudio()}catch(_){}
+ if(typeof dailyOpen==='function')dailyOpen('main')});
+function dailyBadge(){
+ try{
+  if(!bDaily||typeof dailyState!=='function')return;
+  var st=dailyState();
+  bDaily.innerHTML=st.claimedToday?'🎁 المكافآت اليومية ✓':'🎁 المكافآت اليومية <b style="color:#ffd76a">· جاهزة!</b>';
+ }catch(_){}}
+dailyBadge();setInterval(dailyBadge,30000);
+/* إغلاق المكافآت اليومية عند فتحها من القائمة الرئيسية يرجع لها مباشرة */
+try{
+ var origDailyClose=dailyClose;
+ dailyClose=function(){
+  if(typeof dailyFrom!=='undefined'&&dailyFrom==='main'){
+   el('ovDaily').classList.remove('on');dailyBadge();return}
+  origDailyClose();dailyBadge()};
+ el('dailyClose').removeEventListener('click',origDailyClose);
+ el('dailyClose').addEventListener('click',function(){dailyClose()});
+ el('dailyClose').addEventListener('click',dailyBadge);
+ el('dailyClaim').addEventListener('click',function(){setTimeout(dailyBadge,300)});
+}catch(_){}
+/* مكافآت يومية أفخم: أيقونة لكل يوم مع نفس المبالغ والإضافات */
+try{
+ var DICON=['💵','💰','🔫','💎','🔧','🏦','👑'];
+ dailyPaint=function(){
+  var st=dailyState(),grid=el('dailyGrid');if(!grid)return;
+  grid.innerHTML='';
+  for(var i=1;i<=7;i++){
+   var d=document.createElement('div');
+   d.className='dayCell'+(i===7?' day7':'')+
+    (i===st.next&&!st.claimedToday?' today':'')+
+    ((st.claimedToday&&i<=st.next)||(!st.claimedToday&&i<st.next)?' done':'');
+   d.innerHTML='<span class="dic">'+DICON[i-1]+'</span><b>اليوم '+i+'</b>'+
+    '<span class="damt">'+money(DAILY_REW[i-1])+'</span>'+
+    '<span class="dextra">'+(DAILY_EXTRA[i-1]||'&nbsp;')+'</span>';
+   grid.appendChild(d)}
+  el('dailySub').textContent=st.claimedToday
+   ?'استلمت مكافأة اليوم ('+st.streak+' يوم متتالٍ) ✓ عد غداً لليوم '+((st.streak%7)+1)+' ومكافأة أكبر!'
+   :'سلسلتك: '+st.streak+' يوم متتالٍ 🔥 مكافأة اليوم '+st.next+' جاهزة — وإذا غبت يوم ترجع لليوم الأول.';
+  var btn=el('dailyClaim');btn.disabled=st.claimedToday;
+  btn.textContent=st.claimedToday?'استلمت اليوم ✓':'🎁 استلم '+money(DAILY_REW[st.next-1])};
+}catch(_){}
+window.SL3_PROFILE={open:profOpen,data:profData,lookup:lookupFriend};
+})();
 boot();
 })();
 </script>
@@ -11945,3 +12336,5 @@ boot();
 })();
 </script>
 </div>
+
+
