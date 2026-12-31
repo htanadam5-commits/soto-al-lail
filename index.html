@@ -1149,7 +1149,7 @@ html,body{height:100%}
 </div>
 <div class="ov" id="ovOnline"><div class="card"><h2>اللعب الجماعي</h2><p class="sub">العب مع أصدقائك في نفس المدينة. أنشئ غرفة جديدة وحدد عدد اللاعبين، أو انضم إلى غرفة موجودة.</p><p class="st" id="onStat">جارٍ الاتصال بـ Firebase...</p>
 <div class="mlist"><button class="btn pri" id="onCreate">إنشاء غرفة</button><button class="btn pri" id="onJoin" style="background:#1a8aa8;border-color:var(--cyan);box-shadow:0 0 18px rgba(41,227,255,.4)">انضمام إلى غرفة</button><button class="btn alt" id="onBack">رجوع</button></div></div></div>
-<div class="ov" id="ovServers"><div class="card"><h2>اختر غرفة</h2><p class="sub">عشر غرف. تظهر الغرفة عندما يكون فيها لاعب.</p><p class="st" id="srvStat">جارٍ الاتصال بـ Firebase...</p><p class="sub" style="font-size:12px;opacity:.75">نسخة الأونلاين: 2026-12-30 · دخول الغرف v3 · صاحب الغرفة يطلع = السيرفر ينحذف · الملف الشخصي والـ ID والمستوى 40 · تحديث 2026-12-31: تحديث التحسينات والمكافآت اليومية — تعليم للجديد + أحداث عشوائية + حوارات أكثر + سباقات وسرقة بنك جماعية + أصوات جديدة + أداء أخف · الوحش ينط أثناء حوار عزام ثم مواجهة أرضية + بيت عزام + المهمة 53 · الإعلان مرة واحدة بس</p><div id="srvList"></div><div class="row" style="margin-top:10px"><button class="btn alt" id="srvBack">رجوع</button><button class="btn" id="srvRef" onclick="this.blur()">تحديث</button></div></div></div>
+<div class="ov" id="ovServers"><div class="card"><h2>اختر غرفة</h2><p class="sub">عشر غرف. تظهر الغرفة عندما يكون فيها لاعب.</p><p class="st" id="srvStat">جارٍ الاتصال بـ Firebase...</p><p class="sub" style="font-size:12px;opacity:.75">نسخة الأونلاين: 2026-12-30 · دخول الغرف v3 · صاحب الغرفة يطلع = السيرفر ينحذف · الملف الشخصي والـ ID والمستوى 40 · تحديث 2026-12-31: تحديث التحسينات والمكافآت اليومية — تعليم للجديد + أحداث عشوائية + حوارات أكثر + سباقات وسرقة بنك جماعية + أصوات جديدة + أداء أخف · الوحش ينط أثناء حوار عزام ثم مواجهة أرضية + بيت عزام + المهمة 53 · الإعلان مرة واحدة بس · إصلاح شاحنة المهمة 16</p><div id="srvList"></div><div class="row" style="margin-top:10px"><button class="btn alt" id="srvBack">رجوع</button><button class="btn" id="srvRef" onclick="this.blur()">تحديث</button></div></div></div>
 <div class="ov" id="ovCreateRoom"><div class="card"><h2>إنشاء غرفة</h2><p class="st" id="crStat">جارٍ الاتصال بـ Firebase...</p>
 <label class="lab" for="crName">اسم الغرفة</label><input autocomplete="off" class="nick" id="crName" maxlength="18" placeholder="مثال: عصابة الأصدقاء"/>
 <div class="lab">عدد اللاعبين: <b id="crMaxV">8</b></div><input id="crMax" max="30" min="1" type="range" value="8"/>
@@ -6106,7 +6106,7 @@ function nearestAction(){
   for(const b of BLD)if(b.k==='fuel'&&d2(P1.x,P1.z,b.door.x,b.door.z+b.face*5)<8)return{label:'تعبئة وقود وإصلاح سيارة قريبة',fn:()=>fuelPanel(b)};
   for(const pl of PLANES)if(pl.parked&&d2(P1.x,P1.z,pl.x,pl.z)<7)return{label:'اسرق الطائرة',fn:()=>startPick({id:null,cool:0,T:{pins:3,name:'طائرة'},name:'طائرة'},()=>{enterPlane(pl,true);toast('سرقت طائرة! الرادار سيرصدك','gold')})};
   if(BOATS[0]&&!BOATS[0].own&&d2(P1.x,P1.z,BOATS[0].x,BOATS[0].z)<6)return{label:'اركب القارب',fn:()=>enterBoat(BOATS[0])};
-  if(TRUCK&&d2(P1.x,P1.z,TRUCK.x,TRUCK.z)<5.5)return{label:'اخترق الشاحنة المصفحة',fn:startHack};
+  if(TRUCK&&d2(P1.x,P1.z,TRUCK.x,TRUCK.z)<6.5)return{label:'أوقف الشاحنة المصفحة واخترقها',fn:startHack};
   const ride=rideOffer();
   if(ride)return{label:'اركب مع '+ride.owner+' ('+(ride.count+1)+'/4)',fn:()=>enterPassenger(ride)};
   for(const c of CARS)if(!c.own&&d2(P1.x,P1.z,c.x,c.z)<3.8)return{label:c.mine?'اركب سيارتك':'اسرق السيارة',fn:()=>enterCar(c)};
@@ -6118,7 +6118,10 @@ function nearestAction(){
 function doAction(){ensureAudio();
   try{if(PK.on){pickTap();return}if(G.state!=='play'&&G.state!=='final')return;curAct=nearestAction()||curAct;if(curAct&&curAct.fn)curAct.fn()}
   catch(err){console.warn('doAction:',err);if(typeof finalActive==='function'&&finalActive())return;closeTalk();closePanel();if(G.state!=='play'&&G.state!=='menu')G.state='play';toast('حدث خطأ بسيط، تابع اللعب','bad')}}
-function startHack(){if(!TRUCK||TRUCK.done)return;P1.busy={type:'hack',t:0,dur:3.4}}
+/* المهمة 16: أول ما يضغط اللاعب تنفيذ، توقف الشاحنة تماماً في مكانها
+   وتبقى واقفة طوال الاختراق حتى يكمل أخذ المال (انظر updateTruck). */
+function startHack(){if(!TRUCK||TRUCK.done)return;TRUCK.held=true;P1.busy={type:'hack',t:0,dur:3.4};
+  toast('🚚 وقفت الشاحنة! اخترقها وخذ المال','gold');beep(520,.28,'sawtooth',.05,140)}
 
 
 /* ---------- weapons ---------- */
@@ -6483,9 +6486,9 @@ function updateFoot(dt){
   if(P1.stun>0){P1.stun-=dt;animPerson(g,G.t,0);return}
   if(P1.busy){const b=P1.busy;if(b.type==='pick'||b.type==='sleep'){animPerson(g,G.t,0);return}
     b.t+=dt;setProg(b.t/b.dur);animPerson(g,G.t*.5,0);
-    if(b.type==='hack'){if(!TRUCK||d2(P1.x,P1.z,TRUCK.x,TRUCK.z)>7){P1.busy=null;setProg(-1);toast('ابتعدت عن الشاحنة','bad');return}
+    if(b.type==='hack'){if(!TRUCK||d2(P1.x,P1.z,TRUCK.x,TRUCK.z)>7){if(TRUCK)TRUCK.held=false;P1.busy=null;setProg(-1);toast('ابتعدت عن الشاحنة','bad');return}
       if(b.t>=b.dur){P1.busy=null;setProg(-1);const goldTruck=!!TRUCK.gold;const v=Math.round(rnd(goldTruck?9000:3200,goldTruck?14000:5200)*G.mult);G.money+=v;G.mult=Math.min(3,G.mult+.5);G.multT=70;toast(goldTruck?'🚚 اخترقت شاحنة الذهب! +'+fmt(v):'اخترقت الشاحنة! +'+fmt(v),'gold');if(goldTruck&&typeof updEvGoldDone==='function')updEvGoldDone();beep(440,.1,'square',.06);beep(880,.1,'square',.06);beep(1760,.25,'square',.06);crime(75,true);G.shake=.4;scene.remove(TRUCK.g);TRUCK=null;G.truckT=rnd(80,120);
-        if(typeof qEv==='function')qEv('truck')}}
+        if(typeof qEv==='function')qEv('truck');save()}}
     else if(b.type==='loot'){if(b.t>=b.dur){P1.busy=null;setProg(-1);finishLoot(b.b)}}
     else if(b.type==='pp'){if(b.t>=b.dur)P1.busy=null}
     else if(b.type==='hold'){if(G.wep==='fist'||d2(P1.x,P1.z,b.npc.x,b.npc.z)>7){P1.busy=null;setProg(-1);handsUp(b.npc.g,false);toast('ألغيت السطو','bad');return}if(b.t>=b.dur){P1.busy=null;setProg(-1);finishHold(b.b,b.npc)}}
@@ -7980,10 +7983,14 @@ function updateTruck(dt){
   G.truckT-=dt;
   if(!TRUCK&&G.truckT<=0&&!P1.plane){const r=pick(FULLR);const g=makeCar(0x3b4a3b);g.scale.set(1.4,1.4,1.4);const dir=Math.random()<.5?1:-1;const t0=(r.ax==='x'?P1.x:P1.z)-dir*80;
     TRUCK={g,r,t:clamp(t0,-HALF,HALF),dir,x:0,z:0,life:90,done:false};G.truckT=999;toast('شاحنة مصفحة تمر في المدينة! (النقطة الذهبية)','gold');beep(500,.3,'triangle',.06,900)}
-  if(TRUCK){TRUCK.t+=TRUCK.dir*6*dt;TRUCK.life-=dt;const r=TRUCK.r;if(r.ax==='x'){TRUCK.x=TRUCK.t;TRUCK.z=r.c+(TRUCK.dir>0?-3:3)}else{TRUCK.z=TRUCK.t;TRUCK.x=r.c+(TRUCK.dir>0?3:-3)}
+  if(TRUCK){/* أثناء اختراق اللاعب (المهمة 16) الشاحنة واقفة تماماً: لا حركة ولا انتهاء عمر ولا اختفاء.
+       إذا انقطع الاختراق لأي سبب (قبض/ابتعاد) ترجع تتحرك من مكانها. */
+    const held=!!(P1.busy&&P1.busy.type==='hack');TRUCK.held=held;
+    if(!held){TRUCK.t+=TRUCK.dir*6*dt;TRUCK.life-=dt}
+    const r=TRUCK.r;if(r.ax==='x'){TRUCK.x=TRUCK.t;TRUCK.z=r.c+(TRUCK.dir>0?-3:3)}else{TRUCK.z=TRUCK.t;TRUCK.x=r.c+(TRUCK.dir>0?3:-3)}
     const a=r.ax==='x'?(TRUCK.dir>0?0:Math.PI):(TRUCK.dir>0?Math.PI/2:-Math.PI/2);TRUCK.g.position.set(TRUCK.x,0,TRUCK.z);TRUCK.g.rotation.y=-a;
     if(!TRUCK.g.parent)scene.add(TRUCK.g);
-    if(TRUCK.life<=0||Math.abs(TRUCK.t)>HALF){scene.remove(TRUCK.g);TRUCK=null;G.truckT=rnd(70,110)}}
+    if(!held&&(TRUCK.life<=0||Math.abs(TRUCK.t)>HALF)){scene.remove(TRUCK.g);TRUCK=null;G.truckT=rnd(70,110)}}
 }
 (function rings(){const geo=new THREE.TorusGeometry(3.2,.4,8,22),m=new THREE.MeshBasicMaterial({color:0xffc83d});
   for(let i=0;i<14;i++){const g=new THREE.Mesh(geo,m);const r={g,x:rnd(-200,200),y:rnd(14,52),z:rnd(-200,200),t:0};g.position.set(r.x,r.y,r.z);g.rotation.y=rnd(0,3);scene.add(g);RINGS.push(r)}})();
@@ -8182,7 +8189,7 @@ function frame(now){
    never downloads movement/events from every room. Legacy clients that wrote
    players/<uid>/presence are still read, and mirrored to while one is present. */
 const ART_URL='';
-const NET_BUILD='2026-12-30 · دخول الغرف v3 · الملف الشخصي والـ ID والمستوى 40 · تحديث 2026-12-31: تحديث التحسينات والمكافآت اليومية — تعليم للجديد + أحداث عشوائية + حوارات أكثر + سباقات وسرقة بنك جماعية + أصوات جديدة + أداء أخف · الوحش ينط أثناء حوار عزام ثم مواجهة أرضية + بيت عزام + المهمة 53 · الإعلان مرة واحدة بس';
+const NET_BUILD='2026-12-30 · دخول الغرف v3 · الملف الشخصي والـ ID والمستوى 40 · تحديث 2026-12-31: تحديث التحسينات والمكافآت اليومية — تعليم للجديد + أحداث عشوائية + حوارات أكثر + سباقات وسرقة بنك جماعية + أصوات جديدة + أداء أخف · الوحش ينط أثناء حوار عزام ثم مواجهة أرضية + بيت عزام + المهمة 53 · الإعلان مرة واحدة بس · إصلاح شاحنة المهمة 16';
 let LOBBY=null,ROOM=null,DB=null,USERC=null,myPeer=null,myUid=null,lastPres=0,netT=0,boardT=0,netState='checking',netOn=false,unsubs=[],curSrv=null,SLOTS=Array.from({length:10},()=>({n:0,mx:0,sn:'',names:[]}));
 const firebaseConfig={apiKey:"AIzaSyCyGS-vam4JRIPsqAg3Ypkpxh5t6CBqzJY",authDomain:"sotoallail.firebaseapp.com",databaseURL:"https://sotoallail-default-rtdb.firebaseio.com",projectId:"sotoallail",storageBucket:"sotoallail.firebasestorage.app",messagingSenderId:"244277684141",appId:"1:244277684141:web:e8f6a78a25c4363579e324",measurementId:"G-6280VGZ2G1"};
 let fbApp=null,fbAuth=null,fbDb=null;
